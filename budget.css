@@ -116,3 +116,39 @@
  .bill-symbol{width:26px;height:29px}
 }
 
+
+.sim-total{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:.94rem;margin-bottom:18px;color:#fff6df}
+.sim-total span,.bill-name em{font-style:normal;font-weight:600;background:#fff0cc;color:#834c07;padding:3px 8px;font-size:.8rem;border-radius:6px;display:inline-block}
+.bill-name em{margin-right:8px;font-size:.78rem;padding:2px 6px}
+.cost-category{width:100%;padding:8px 0;font-size:.94rem}
+.cost-category:hover{color:var(--deep);background:#fffbf8}
+.distribution{margin:18px 0 10px}
+.estimate-guide{margin-top:16px;color:#545e68;font-size:.92rem;line-height:1.8;padding:11px 18px;background:#f5f7f8;border-radius:13px}
+.estimate-guide summary{font-weight:550;color:#364451;cursor:pointer}
+.estimate-guide p{margin:9px 0}
+.estimate-guide div,.ledger-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px}
+.estimate-guide a{color:#266e67;text-decoration:underline;text-underline-offset:3px}
+.ledger-heading{scroll-margin-top:120px;flex-wrap:wrap}
+.ledger-filters{margin:0 0 15px;gap:10px}
+.ledger-filters select{min-height:38px;padding-block:6px;font-size:.9rem}
+.ledger-filters span{margin-left:auto;font-size:.91rem;color:var(--muted)}
+.ledger-filters b{color:var(--ink);margin:0 3px}
+.sim-check{background:#fff8e8;color:#754709;border-radius:12px;padding:11px 14px}
+.sim-check small{display:block;margin-top:6px;line-height:1.55}
+.statistics{flex-wrap:wrap}.statistics>div{min-width:90px}
+@media(max-width:760px){
+ .ledger-heading{gap:12px}
+ .ledger-heading .tabs{flex-wrap:wrap}
+ .ledger-filters span{margin-left:0;width:100%;font-size:.85rem}
+ .ledger-filters select{padding:6px 32px 6px 10px;font-size:.84rem}
+ .estimate-guide{font-size:.86rem}
+ .cost-category,.sim-total{font-size:.86rem}
+ .sim-total{margin:4px 0 14px}
+ .bill-name em{font-size:.73rem}
+ .bill-name small{line-height:1.85}
+ .statistics>div{min-width:100px}
+}
+@media(min-height:580px){
+ .ledger-filters{position:sticky;top:var(--header);z-index:2;padding:10px 0;margin:-6px 0 6px;background:#fff}
+ .bill{scroll-margin-top:calc(var(--header) + 100px)}
+}
