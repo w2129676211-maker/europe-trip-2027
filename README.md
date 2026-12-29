@@ -1,10 +1,12 @@
-# 我们的欧洲之旅
+# 欧洲之旅
 
 [打开 GitHub 独立站](https://w2129676211-maker.github.io/europe-trip-2027/) · [路线地图](https://w2129676211-maker.github.io/europe-trip-2027/#map) · [旅行预算](https://w2129676211-maker.github.io/europe-trip-2027/#budget)
 
 从吉隆坡出发，经多哈飞往巴黎，乘火车到布鲁塞尔，一路南下到意大利，最后经阿姆斯特丹返回厦门。沿途可以查看照片、规划城市散步、查询地铁图和编辑开销。
 
 ## 使用说明
+
+- 预算含五笔已支出和按学生旅行标准估算的模拟数据。可按日期、分类或状态筛选。点开费用即可改价、取消模拟标记或记录实际支出。
 
 - 任何持有网站链接的人都能查看和修改行程、住宿、打卡和预算。只使用昵称，勿写入证件、订单号、联系方式等敏感信息。
 - 每笔费用保留原始金额和原币。更换估值汇率后，网站重新计算当地币种和人民币价值。可设置个人预算上限并区分每人费用、大家平摊和指定成员的支出。
@@ -31,4 +33,3 @@ npm run start
 2027 年 2 月 1 日晚间的 MF812 按旅行计划保留，请以机票为准。[史基浦机场航班查询](https://www.schiphol.nl/en/departures/MF0812/) · [OUIGO 官方车站](https://www.ouigo.com/trajets/paris-bruxelles) · [欧洲央行参考汇率](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)
 
 巴黎封面为 AI 生成插图。景点、美食和交通照片来自 Wikimedia Commons。地图使用 Leaflet 和 OpenStreetMap，实线为预先计算的步行参考，虚线为示意。航班机型和交通工具照片仅作示意。交通运营方发布的线路图供行前查阅，更新以运营方网站为准。
-

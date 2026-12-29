@@ -22,6 +22,7 @@ const currency = z.enum(["CNY","EUR","MYR","QAR","USD"])
 const amount = z.number().finite().nonnegative().max(99999999)
 const person = z.object({id,name:z.string().trim().min(1).max(24),cap:amount.nullable(),currency})
 const expense = z.object({id,title,note,day:date,amount,currency,local:currency,paid:z.boolean(),scope:id,
+ simulated:z.boolean().optional(),bucket:z.enum(["gift","metro"]).optional(),
  category:z.enum(["air","rail","stay","food","sight","other"])})
 const rate = z.number().finite().min(0.0001).max(9999)
 const unique=(arr:Array<{id:string}>)=>new Set(arr.map(x=>x.id)).size===arr.length

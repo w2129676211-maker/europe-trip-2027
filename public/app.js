@@ -11,7 +11,7 @@ function ico(name,size=19,cl=''){
 function btn(act,body,cl='',label=''){return `<button type="button" class="${cl}" data-act="${html(act)}" ${label?`aria-label="${html(label)}" title="${html(label)}"`:''}>${body}</button>`}
 function ext(url,body,cl=''){return `<a class="${cl}" href="${html(url)}" target="_blank" rel="noreferrer">${body}</a>`}
 const KEY='roam.europe.january.v3',clone=x=>JSON.parse(JSON.stringify(x))
-const fresh=()=>clone({version:4,budget:newBudget(),year:2027,legs:BASELEGS,hotels:HOTELS,events:BASEEVENTS,hearts:[],title:'我们的欧洲之旅'})
+const fresh=()=>clone({version:4,budget:newBudget(),year:2027,legs:BASELEGS,hotels:HOTELS,events:BASEEVENTS,hearts:[],title:'欧洲之旅'})
 let trip=fresh()
 let city='paris',day=20,slide=0,category='all',area='all',transport='legs',mapView='europe',timer
 const pages={home:'行程总览',map:'路线地图',travel:'交通指南',explore:'景点美食',budget:'旅行预算',likes:'我的收藏'}
@@ -173,7 +173,7 @@ function render(){
  if(k==='home')miniMap()
  if(k==='map')fullMap()
  revealActive()
- document.title=(k==='home'?trip.title:pages[k])+' · 漫游手记'
+ document.title=k==='home'?trip.title:pages[k]+' · '+trip.title
 }
 function travelPage(){
  return `<section class="shell inner"><div class="section-heading"><h1>交通指南</h1>${btn('allmap',ico('map')+'路线地图','soft')}</div>
