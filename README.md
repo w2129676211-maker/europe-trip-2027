@@ -12,4 +12,23 @@
 
 ## 运行和素材
 
-完整运行说明、照片授权和地图数据来源见项目中的开发说明以及网站底部「图片与地图来源」。照片和地图的权利归相应作者及提供方。
+照片授权与地图资料见 `public/source.js` 和网站底部「图片与地图来源」。照片和地图的权利归相应作者及提供方。
+
+- 前端入口在 `public/index.html`，可直接打开本地副本。多人共享需要下方的 API 和数据库。直接用 GitHub Pages 托管静态文件不会提供共享写入服务。
+- 共享接口位于 `app/api/plan/route.ts`，使用 Cloudflare D1 绑定 `DB`。写入按版本号核对，保留最近 24 份快照。客户端会合并不同项目的改动，同一个字段冲突时提示选择。
+- 线上数据和本机收藏不随代码提交。请在网页「共享与备份」中导出最新行程。导入备份会替换所有人看到的内容。
+- 使用 Node.js 22.14 或更新的兼容版本及支持 Cloudflare Workers 的操作系统。首次启动前依次运行以下命令，数据库迁移仅执行一次。
+
+```sh
+npm ci
+npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_careful_reptil.sql
+npm run start
+```
+
+## 资料说明
+
+2027 年 2 月 1 日晚间的 MF812 按旅行计划保留，请以机票为准。[史基浦机场航班查询](https://www.schiphol.nl/en/departures/MF0812/) · [OUIGO 官方车站](https://www.ouigo.com/trajets/paris-bruxelles) · [欧洲央行参考汇率](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)
+
+巴黎封面为 AI 生成插图。景点、美食和交通照片来自 Wikimedia Commons。地图使用 Leaflet 和 OpenStreetMap，实线为预先计算的步行参考，虚线为示意。航班机型和交通工具照片仅作示意。交通运营方发布的线路图供行前查阅，更新以运营方网站为准。
+
