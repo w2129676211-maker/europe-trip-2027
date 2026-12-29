@@ -27,7 +27,9 @@ function hydrate(s){
  return t
 }
 let revision=0,basePlan=pack(fresh()),dirty=false,saving=false,polling=false,changeNote='',syncState='获取共享行程'
-const apiRoot='/api/plan'
+const isGitHubPages=location.origin==='https://w2129676211-maker.github.io'
+const apiRoot=(isGitHubPages?'https://europe-jan-voyage-qr41.amusedangel2049.chatgpt.site':'')+'/api/plan'
+const bodyType=isGitHubPages?'text/plain;charset=UTF-8':'application/json'
 const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b)
 function cloudState(v){
  syncState=v
@@ -81,7 +83,7 @@ async function flush(){
   let attempts=0
   while(dirty&&++attempts<=4){
    const sent=pack(trip)
-   let response=await fetch(apiRoot,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:revision,plan:sent}),signal:AbortSignal.timeout(14000)})
+   let response=await fetch(apiRoot,{method:'POST',headers:{'Content-Type':bodyType},body:JSON.stringify({rev:revision,plan:sent}),signal:AbortSignal.timeout(14000)})
    let data=await response.json()
    if(response.status===409){
     let other=pack(hydrate(data.plan)),{merged,clash}=mergeThree(basePlan,pack(trip),other)
@@ -155,7 +157,7 @@ function confirmRestore(raw,title){
   $('#acceptRestore',d).disabled=true
   saving=true
   try{
-   const res=await fetch(apiRoot,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:revision,plan:raw})})
+   const res=await fetch(apiRoot,{method:'POST',headers:{'Content-Type':bodyType},body:JSON.stringify({rev:revision,plan:raw})})
    if(!res.ok)throw Error(res.status===409?'共享内容有更新，请先刷新再导入':'无法验证行程内容')
    closeAll();useSnapshot(await readPlan());toast('已更新共享行程')
   }catch(e){toast(e.message);$('#acceptRestore',d).disabled=false}
