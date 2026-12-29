@@ -1,6 +1,6 @@
 # 我们的欧洲之旅
 
-[打开中文版互动旅行网站](https://europe-jan-voyage-qr41.amusedangel2049.chatgpt.site) · [路线地图](https://europe-jan-voyage-qr41.amusedangel2049.chatgpt.site/#map) · [旅行预算](https://europe-jan-voyage-qr41.amusedangel2049.chatgpt.site/#budget)
+[打开 GitHub 独立站](https://w2129676211-maker.github.io/europe-trip-2027/) · [路线地图](https://w2129676211-maker.github.io/europe-trip-2027/#map) · [旅行预算](https://w2129676211-maker.github.io/europe-trip-2027/#budget)
 
 从吉隆坡出发，经多哈飞往巴黎，乘火车到布鲁塞尔，一路南下到意大利，最后经阿姆斯特丹返回厦门。沿途可以查看照片、规划城市散步、查询地铁图和编辑开销。
 
@@ -14,7 +14,7 @@
 
 照片授权与地图资料见 `public/source.js` 和网站底部「图片与地图来源」。照片和地图的权利归相应作者及提供方。
 
-- 前端入口在 `public/index.html`，可直接打开本地副本。多人共享需要下方的 API 和数据库。直接用 GitHub Pages 托管静态文件不会提供共享写入服务。
+- 前端入口在 `public/index.html`，可直接打开本地副本。多人共享需要下方的 API 和数据库。GitHub Pages 从 `gh-pages` 分支根目录发布，前端文件来自 `main` 的 `public/`。GitHub 独立站和[原站](https://europe-jan-voyage-qr41.amusedangel2049.chatgpt.site/)连接同一套共享数据库。
 - 共享接口位于 `app/api/plan/route.ts`，使用 Cloudflare D1 绑定 `DB`。写入按版本号核对，保留最近 24 份快照。客户端会合并不同项目的改动，同一个字段冲突时提示选择。
 - 线上数据和本机收藏不随代码提交。请在网页「共享与备份」中导出最新行程。导入备份会替换所有人看到的内容。
 - 使用 Node.js 22.14 或更新的兼容版本及支持 Cloudflare Workers 的操作系统。首次启动前依次运行以下命令，数据库迁移仅执行一次。

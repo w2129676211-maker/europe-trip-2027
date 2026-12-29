@@ -37,7 +37,20 @@ const plan=z.object({
  budget
 })
 const proposal=z.object({rev:z.number().int().nonnegative().max(2000000000),plan})
-const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff'}})
+const pagesOrigin = 'https://w2129676211-maker.github.io'
+const headers = {
+ 'Access-Control-Allow-Origin': pagesOrigin,
+ 'Cache-Control':'no-store, private',
+ 'X-Content-Type-Options':'nosniff'
+}
+const json=(data:unknown,status=200)=>Response.json(data,{status,headers})
+export function OPTIONS(req:Request) {
+ if(req.headers.get('Origin')!==pagesOrigin) return new Response(null,{status:403})
+ return new Response(null,{status:204,headers:{
+   ...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+   'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'3600'
+ }})
+}
 type Snapshot={rev:number;plan:string;saved:number}
 async function read(db:D1Database,rev?:number,known?:string|null) {
  const row=await db.prepare("SELECT rev,plan,saved FROM plans WHERE rev<=? ORDER BY rev DESC LIMIT 1").bind(rev??2147483647).first<Snapshot>()
@@ -53,7 +66,11 @@ export async function GET(req:Request){
 }
 export async function POST(req:Request){
  if(!env.DB)return json({error:"database"},503)
- if(!req.headers.get("Content-Type")?.startsWith("application/json")||req.headers.get("sec-fetch-site")==="cross-site")return json({error:"origin"},403)
+ const origin=req.headers.get('Origin')
+ const isPages=origin===pagesOrigin
+ const media=req.headers.get('Content-Type')?.split(';')[0].trim()
+ if(!isPages && (req.headers.get('sec-fetch-site')==='cross-site' || (origin && origin!==new URL(req.url).origin)))return json({error:'origin'},403)
+ if(media!=='application/json' && !(isPages && media==='text/plain'))return json({error:'media'},415)
  if(Number(req.headers.get("content-length"))>384000)return json({error:"size"},413)
  const raw=await req.text()
  if(raw.length>384000)return json({error:"size"},413)
