@@ -25,15 +25,35 @@ const souvenirs=[
  ['amsterdam',32,'蓝白瓷运河屋',11,'水坝广场附近 · 陶瓷礼品店','在绅士运河找一栋喜欢的山墙，挑个相似的迷你瓷屋送给家人。'],
  ['amsterdam',32,'双发客机小模型',20,'史基浦机场 · 航空礼品店','留到返程再买。对照登机口的飞机挑涂装，把它和 MF812 登机牌摆在一起。']
 ]
+// Append new art so already-saved picture numbers stay stable.
+const fanStart=souvenirs.length
+let giftPriority=[]
+const localIdeas={parc:[9],roland:[12],acm:[10],inter:[11],sansiro:[10,11],calcio:[14],olimp:[13],arena:[15],tinbe:[16],tinmur:[16],comics:[16],herge:[16]}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[href="#ideas"]')
+ if(link)giftPriority=localIdeas[link.dataset.giftSpot]||[]
+})
+function ideaRank(i){return giftPriority.includes(i)?2:i>=fanStart?1:0}
+souvenirs.push(
+ ['paris',22,'巴黎圣日耳曼球迷围巾',25,'王子公园球场周边 · PSG 商店','拍球场外墙时就能围上。选普通红蓝配色，回学校也可以配冬衣。'],
+ ['milan',30,'AC 米兰红黑球衣徽章',7,'Casa Milan · 米兰之家商店','给红黑球迷留一枚。和蓝黑款分开写收礼人，回家才不会送反。'],
+ ['milan',30,'国际米兰球衣钥匙扣',9,'San Babila · Inter Store','给国米球迷找一只蓝黑配色钥匙扣，配上同一座球场的另一张照片。'],
+ ['paris',22,'红土网球拍胸针',8,'罗兰·加洛斯 · 网球纪念品店','一枚小球拍别在帆布袋上。找不到胸针也可以换成球拍钥匙圈。'],
+ ['rome',27,'罗马红黄迷你队旗',12,'罗马市区 · AS Roma Store','适合挂在宿舍书桌边。收进行李前垫张硬纸板，旗尖不会折。'],
+ ['florence',25,'紫百合针织帽',20,'佛罗伦萨老城 · Fiorentina Store','给冬天常去看球的朋友挑一顶紫色帽子。没去球场也能带回球队的颜色。'],
+ ['amsterdam',32,'阿贾克斯迷你足球',15,'克鲁伊夫竞技场 · 球迷商店','喜欢踢球的朋友可以选小号纪念球。转机时间紧就跳过，不为买球专程折返。'],
+ ['brussels',23,'丁丁登月火箭小摆件',22,'大广场旁 · 丁丁店 Rue de la Colline 13','选书架能摆下的迷你红白格火箭。大号超预算的话，换成同图案的徽章。'],
+ ['brussels',23,'比利时公路车磁贴',6,'马罗勒旧货市场 · 骑行主题摊位','给爱骑行的朋友找一辆国家队配色的小单车。也可以看看老车赛徽章。']
+)
 const giftPictures=[...giftCatalog,...souvenirs]
 function ideaPage(){
  if(member!=='all'&&!person())member=members()[0].id
  const rows=giftRows(),cap=(trip.budget.giftLimit??1500)*(member==='all'?members().length:1)
  return `<section class="shell inner ideas-page"><div class="section-heading"><h1>伴手礼灵感</h1>
  <a href="#gifts" class="soft">${ico('list-checks',18)}购物清单</a></div>
- <p class="idea-intro">从巴黎地铁到返程客机，给这一路的照片配一件小收藏。</p>
+ <p class="idea-intro">从球场看台到丁丁的登月火箭，挑一件朋友一眼就认得的礼物。</p>
  <div class="idea-total"><span>${ico('wallet',18)} 清单 ${money(costSum(rows))} / 预算 ${money(cap)}</span><span>以下为模拟估价与 AI 示意图，保存后才计入预算。购买地点仅供参考。</span></div>
- <div class="gift-grid">${souvenirs.map(([k,day,name,price,where,why],i)=>{
+ <div class="gift-grid">${souvenirs.map((item,i)=>[item,i]).sort((a,b)=>ideaRank(b[1])-ideaRank(a[1])).map(([[k,day,name,price,where,why],i])=>{
  const art=giftCatalog.length+i,c=CITY[k],saved=rows.find(x=>x.gift?.art===art)
  return `<article class="gift-card idea"><div class="gift-image">${giftArt(art)}<span class="gift-city">${flag(c)}${c.name}</span></div>
  <div class="gift-body"><h3>${name}</h3><p>${why}</p><div class="gift-detail">${ico('map-pin',16)}${where}</div>
@@ -65,8 +85,8 @@ function giftInfo(e){
 }
 function giftArt(i){
  if(!giftPictures[i])return `<span class="gift-art blank-art">${ico('gift',36)}</span>`
- const idea=i>=giftCatalog.length,n=idea?i-giftCatalog.length:i,w=idea?3:4
- return `<span class="gift-art${idea?' idea-art':''}" role="img" aria-label="${giftPictures[i][2]}示意图" style="background-position:${n%w*100/(w-1)}% ${Math.floor(n/w)*50}%"></span>`
+ const idea=i>=giftCatalog.length,fan=i>=giftCatalog.length+fanStart,n=idea?i-giftCatalog.length-(fan?fanStart:0):i,w=idea?3:4
+ return `<span class="gift-art${idea?' idea-art':''}${fan?' fan-art':''}" role="img" aria-label="${giftPictures[i][2]}示意图" style="background-position:${n%w*100/(w-1)}% ${Math.floor(n/w)*50}%"></span>`
 }
 function giftCard(e){
  const g=giftInfo(e),c=CITY[g.city],n=cost(e),count=g.qty*(e.scope==='each'&&member==='all'?members().length:1)
@@ -96,7 +116,7 @@ function giftPage(){
  <div>已购买<strong>${amt(used)}</strong></div><div>待购买<strong>${amt(all-used)}</strong></div>
  <div class="${all>cap+.005?'over':''}">清单合计<strong>${amt(all)}</strong><span>${Math.abs(all-cap)<.005?'预算已分配完':(all>cap?'预计超出 ':'还可安排 ')+money(Math.abs(all-cap))}</span></div>
  </div>
- <a href="#ideas" class="gift-jump ideas-link"><span class="idea-mini">${giftArt(12)}${giftArt(18)}${giftArt(20)}</span>伴手礼灵感 <span>再看 9 款 ${ico('chevron-right',16)}</span></a>
+ <a href="#ideas" class="gift-jump ideas-link"><span class="idea-mini">${giftArt(21)}${giftArt(22)}${giftArt(28)}</span>伴手礼灵感 <span>再看 ${souvenirs.length} 款 ${ico('chevron-right',16)}</span></a>
  <div class="gift-tools">${tabs([['all','全部'],['no','待购买'],['yes','已购买']],giftFilter,'giftFilter')}
  ${ledgerSelect('giftCity','筛选购买城市',[['all','全部城市'],...giftCities.map(k=>[k,CITY[k].name])],giftCity)}</div>
  <div class="gift-note">点图片可改收礼人、数量、地点和价格。勾选后按当前金额记入已支出。图片为 AI 示意图，店铺位置为建议。</div>

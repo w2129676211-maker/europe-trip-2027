@@ -23,7 +23,7 @@ const amount = z.number().finite().nonnegative().max(99999999)
 const person = z.object({id,name:z.string().trim().min(1).max(24),cap:amount.nullable(),currency})
 const gift=z.object({
  city:z.enum(["paris","brussels","pisa","florence","rome","milan","amsterdam"]),
- qty:z.number().int().min(1).max(999),art:z.number().int().min(-1).max(20),
+ qty:z.number().int().min(1).max(999),art:z.number().int().min(-1).max(29),
  recipient:z.string().max(100),shop:z.string().max(180),restoreSim:z.boolean().optional()
 })
 const expense = z.object({id,title,note,day:date,amount,currency,local:currency,paid:z.boolean(),scope:id,
@@ -38,6 +38,7 @@ const budget=z.object({
 }).refine(b=>b.expenses.every(e=>["each","split"].includes(e.scope)||b.people.some(p=>p.id===e.scope)))
 const ids=["fly1","fly2","ouigo","crl","fly3","mover","pisa","italia","bus","linams","mf812"]
 const plan=z.object({
+ walked:z.record(z.string().regex(/^(paris|brussels|pisa|florence|rome|milan|amsterdam)[0-9]$/),z.boolean()).optional(),
  version:z.literal(4),year:z.number().int().min(2000).max(2099),title:z.string().trim().min(1).max(20),
  legs:z.array(flight).length(ids.length).refine(rows=>ids.every(k=>rows.some(l=>l.id===k))),
  events:z.array(event).max(450).refine(unique),hotels:z.array(hotel).max(10).refine(rows=>new Set(rows.map(x=>x.city)).size===rows.length),

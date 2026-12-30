@@ -6,6 +6,10 @@
 
 ## 使用说明
 
+[欧洲景点](https://w2129676211-maker.github.io/europe-trip-2027/#places) 收录七站共 50 处，包含免费街区、城市地标、[球场和体育](https://w2129676211-maker.github.io/europe-trip-2027/#football) 与[丁丁和漫画](https://w2129676211-maker.github.io/europe-trip-2027/#tintin)。距离按标注的市中心地标到景点的直线距离计算。打开卡片可查票价、开放时间、注意事项和购票方式，场次和价格以所附官方信息为准。备选地点仅在确认保存后加入行程，不自动记账。
+
+[城市漫步](https://w2129676211-maker.github.io/europe-trip-2027/#walks) 提供七城路线和 50 个停靠点。点地图编号可读街区故事、查看菜单和分段导航，打卡由同行人共享。吉隆坡、多哈、厦门保留交通行程，不列在欧洲景点和美食里。
+
 [欧洲美食](https://w2129676211-maker.github.io/europe-trip-2027/#food) 可以按城市、餐食种类、价格及店铺筛选。估价仅供规划，店铺详情以所附官网为准。照片来自 Wikimedia Commons，署名和授权可在每道菜的详情中查看。
 
 [伴手礼灵感](https://w2129676211-maker.github.io/europe-trip-2027/#ideas) 里的候选纪念品不会自动计入预算。选中后可新增或替换待购买的模拟礼物。

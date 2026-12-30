@@ -9,7 +9,7 @@ function storeHearts(message){
 }
 function pack(t){
  const {year,title,version,hotels,events,budget}=t
- return clone({version,year,title,hotels,events,budget,legs:t.legs.map(({id,start,end,time,code,mode,note,conflict})=>({id,start,end,time,code,mode,note,conflict:!!conflict}))})
+ return clone({version,year,title,hotels,events,budget,walked:t.walked||{},legs:t.legs.map(({id,start,end,time,code,mode,note,conflict})=>({id,start,end,time,code,mode,note,conflict:!!conflict}))})
 }
 function hydrate(s){
  const t=fresh()
@@ -20,7 +20,8 @@ function hydrate(s){
    if(!l)continue
    for(let k of ['start','end','time','code','mode','note','conflict'])l[k]=x[k]
   }
-  for(let e of t.events)if(!LIB.some(x=>x.id===e.ref))e.ref=null
+  t.walked=clone(s.walked||{})
+  for(let e of t.events)if(!Object.hasOwn(ITEM,e.ref))e.ref=null
  }
  let likes=cacheRead(HEARTS)??cacheRead(KEY)?.hearts??[]
  t.hearts=Array.isArray(likes)?likes.filter(x=>LIB.some(i=>i.id===x)):[]

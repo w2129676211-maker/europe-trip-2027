@@ -6,7 +6,7 @@ function navigateSlide(n){
 function homeChange(id){
  if(id)choose(id)
  let i=slides.findIndex(s=>s[0]===city)
- if(slide!==i)navigateSlide(i)
+ if(i>=0&&slide!==i)navigateSlide(i)
  $('.route').outerHTML=routeStrip()
  $('#plan').innerHTML=detail()
  $('#recs').innerHTML=recs()
@@ -21,6 +21,7 @@ function gotoCity(id,n){
 document.addEventListener('click',e=>{
  let b=e.target.closest('[data-act]');if(!b)return
  let [a,id]=b.dataset.act.split(':')
+ if(a.startsWith('walk'))return walkAction(a,id)
  switch(a){
  case 'close':topDialog()?.close();break
  case 'slide':navigateSlide(id);break
@@ -43,6 +44,9 @@ document.addEventListener('click',e=>{
  }
  case 'more':case 'exploreAll':area='all';category='all';go('explore');break
  case 'category':setCategory(id);break
+ case 'placeKind':filterPlace(id);break
+ case 'secondPhoto':secondPhoto(id,b);break
+ case 'resetPlaces':area='all';filterPlace('all');break
  case 'mealKind':mealKind=id;render();break
  case 'randomMeal':chooseMeal();break
  case 'resetMeals':area='all';go('food');setCategory('food');break
@@ -57,7 +61,7 @@ document.addEventListener('click',e=>{
   if(page()==='likes')render()
   break
  case 'previous':case 'next':{
-  let items=['explore','likes'].includes(page())?matchExplore(page()==='likes'):LIB.filter(x=>x.city===ITEM[id].city&&x.type===ITEM[id].type)
+  let items=currentWalk()?PLACES.filter(x=>x.city===ITEM[id].city):['explore','likes'].includes(page())?matchExplore(page()==='likes'):LIB.filter(x=>x.city===ITEM[id].city&&x.type===ITEM[id].type)
   if(!items.length){topDialog().close();break}
   let idx=items.findIndex(x=>x.id===id)
   topDialog().close();itemDialog(items[(idx+(a==='next'?1:-1)+items.length)%items.length].id);break
@@ -110,7 +114,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true})
 window.addEventListener('hashchange',()=>{
  closeAll()
- if(page()==='explore'){category=location.hash==='#food'?'food':'all';mealKind='all'}
+ if(page()==='explore'){placeKind=placeHash()||'all';category=placeHash()?'place':location.hash==='#walks'?'walk':location.hash==='#food'?'food':'all';mealKind='all';if(category==='walk'||category==='place')area='all'}
  render();window.scrollTo(0,0)
 })
 initShared()

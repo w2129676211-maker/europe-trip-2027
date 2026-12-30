@@ -50,7 +50,7 @@ function cityPoints(id=city,n=day){
   for(let l of local){if(id===l.from&&l.a!=='roma')stops.add(l.a);if(id===l.to&&l.b!=='milan')stops.add(l.b)}
   for(let key of stops)out.push({p:hub(key),id:key,name:HUB[key][0],transit:true})
  }
- if(!out.length&&id==='milan')for(let r of PLACES.filter(x=>x.city===id))out.push({...r,ref:r.id,optional:true})
+ if(!out.length&&id==='milan')for(let r of PLACES.filter(x=>x.city===id&&!x.extra))out.push({...r,ref:r.id,optional:true})
  if(!out.length)out.push({p:CITY[id].p,name:CITY[id].name,id})
  return out
 }
