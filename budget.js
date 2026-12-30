@@ -3,7 +3,7 @@ const REF={CNY:1,EUR:7.1355,MYR:1.603627,QAR:1.836005,USD:6.683057}
 const CURRENCIES={EUR:'欧元',CNY:'人民币',MYR:'马来西亚林吉特',QAR:'卡塔尔里亚尔',USD:'美元'}
 const GROUPS={air:['机票','plane','#f85c39'],rail:['城际交通','train-front','#3878b6'],metro:['市内交通','bus-front','#4ca4bf'],gift:['纪念品','gift','#d9658b'],stay:['住宿','bed-double','#219489'],food:['餐饮','utensils','#dda927'],sight:['景点门票','ticket','#9368b3'],other:['其他','wallet','#73767f']}
 function newBudget(){
- return {people:[{id:'p1',name:'旅行者 1',cap:null,currency:'CNY'}],rates:{...REF},expenses:[
+ return {giftLimit:1500,people:[{id:'p1',name:'旅行者 1',cap:null,currency:'CNY'}],rates:{...REF},expenses:[
  ['kulcdg','KUL – CDG · 吉隆坡飞巴黎',19,2194,'CNY','MYR','air','含多哈转机，按整段票价计一次。'],
  ['ouigo','巴黎北站 – 布鲁塞尔南站',23,15,'EUR','EUR','rail','OUIGO Train Classique · 每人 15 欧元。按运营方线路标为 Bruxelles-Midi，具体到站请核对车票。'],
  ['crlpsa','CRL – PSA · 沙勒罗瓦飞比萨',24,375,'CNY','EUR','air','瑞安航空 FR3745'],
@@ -13,11 +13,14 @@ function newBudget(){
 }
 // Day numbers follow the itinerary. Each estimate becomes an independent, editable ledger entry.
 function simulatedExpenses(){
- const rows=[]
+ // Preserve non-gift record IDs from the previous shared ledger.
+ const rows=[],retired=[13,21,31,43,52,57]
+ let next=0
  function add(day,key,title,amount,note='',currency='EUR',local=currency){
   const bucket=['metro','gift'].includes(key)?key:undefined
   const category=key==='metro'?'rail':key==='gift'?'other':key
-  rows.push({id:'sim'+day+'x'+rows.length,day,title,amount,category,bucket,note,currency,local,scope:'each',paid:false,simulated:true})
+  if(retired.includes(next))next++
+  rows.push({id:'sim'+day+'x'+next++,day,title,amount,category,bucket,note,currency,local,scope:'each',paid:false,simulated:true})
  }
  add(19,'metro','吉隆坡市区 → KUL 机场大巴',18,'从市区乘机场巴士，出发点不同可改金额。','MYR')
  add(19,'food','吉隆坡 · 机场简餐',25,'出发前吃一餐，航班供餐不另计。','MYR')
@@ -32,7 +35,6 @@ function simulatedExpenses(){
  add(21,'metro','巴黎 · 卢浮宫和西岱岛',5.2,'地铁 2 次 × €2.60，中间沿塞纳河步行。')
  add(21,'sight','卢浮宫 · 常设展',32,'按非欧洲经济区普通票预留，有减免资格可改价。')
  add(21,'sight','巴黎圣母院 · 教堂内部',0,'不含钟楼。')
- add(21,'gift','巴黎 · 明信片和冰箱贴',9,'两张明信片和一枚冰箱贴。')
  add(22,'metro','巴黎 · 凯旋门与铁塔',7.8,'地铁 3 次 × €2.60。')
  add(22,'sight','凯旋门 · 外观',0,'不登顶，沿香榭丽舍大街步行。')
  add(22,'sight','埃菲尔铁塔 · 楼梯至二层',7.4,'按 12–24 岁青年票预留，若不适用可改为成人票。')
@@ -40,7 +42,6 @@ function simulatedExpenses(){
  add(23,'metro','布鲁塞尔 · 车站与市中心',5.4,'地铁或电车 2 次，含次日前往机场巴士站。')
  add(23,'stay','布鲁塞尔 · 一晚',39,'1 月 23 日入住，次日退房。市区青旅床位，含税预留。')
  add(23,'sight','大广场与撒尿小童 · 步行',0,'老城步行参观。')
- add(23,'gift','布鲁塞尔 · 巧克力伴手礼',12,'一小盒当地巧克力。')
  add(24,'rail','布鲁塞尔南站 → 沙勒罗瓦机场',19,'Flibco 机场大巴单程，提前订。')
  add(24,'air','FR3745 · 额外行李',26,'预留一件登机箱费用，若票价已含或仅带小背包可删除。')
  add(24,'metro','比萨机场 → 比萨中央站',6.5,'PisaMover 单程。')
@@ -50,7 +51,6 @@ function simulatedExpenses(){
  add(25,'rail','比萨 → 佛罗伦萨 · 区间火车',10,'午饭后从 Pisa Centrale 去 Firenze SMN。')
  add(25,'stay','佛罗伦萨 · 一晚',36,'1 月 25 日入住，次日早起坐车。车站附近青旅，含税预留。')
  add(25,'sight','佛罗伦萨 · 主教堂、老桥与观景台',0,'只看教堂外观，步行到米开朗琪罗广场。')
- add(25,'gift','佛罗伦萨 · 手工纸书签',7,'文具店选一件小纪念品。')
  add(26,'rail','佛罗伦萨 → 罗马 · 早班高铁',29,'提前购二等座，Firenze SMN 至 Roma Termini。')
  add(26,'stay','罗马 · 三晚',105,'1 月 26 日至 29 日，每人每晚 €35 × 3，青旅或标间合住，含税预留。')
  add(26,'metro','罗马 · 斗兽场往返',3,'地铁或公交 2 次 × €1.50。')
@@ -62,7 +62,6 @@ function simulatedExpenses(){
  add(28,'metro','罗马 · 梵蒂冈往返',3,'地铁或公交 2 次 × €1.50。')
  add(28,'sight','圣彼得广场及大教堂',0,'不登穹顶。')
  add(28,'sight','梵蒂冈博物馆 · 可选',25,'含预约费预留。当天只逛圣彼得广场可删除。')
- add(28,'gift','罗马 · 纪念品',10,'留给明信片、磁贴或小摆件。')
  add(29,'metro','罗马 · 市内及前往夜巴站',3,'含前往 Tiburtina 一程。')
  add(29,'other','罗马 · 退房后寄存行李',6,'若住宿处免费寄存可删。')
  add(29,'rail','罗马 → 米兰 · 夜间巴士',32,'29 日晚出发，30 日早到。车上过夜，不另订房。')
@@ -71,12 +70,10 @@ function simulatedExpenses(){
  add(30,'sight','米兰大教堂 · 教堂与步行登顶',22,'选择楼梯登顶，长廊散步另无需购票。')
  add(31,'metro','米兰 · 城堡和公园往返',4.4,'地铁或电车 2 次 × €2.20。')
  add(31,'sight','斯福尔扎城堡庭院与森皮奥内公园',0,'不含城堡博物馆。')
- add(31,'gift','米兰 · 咖啡豆或意式饼干',10,'选一份便于携带的伴手礼。')
  add(32,'metro','米兰 · M4 前往利纳特机场',2.2,'地铁到 LIN，预留早班机值机时间。')
  add(32,'metro','阿姆斯特丹 · 机场往返市区',12,'Schiphol 往返 Amsterdam Centraal，按两程火车计。')
  add(32,'other','阿姆斯特丹 · 行李寄存',9,'机场存放随身行李，若无需寄存可删。')
  add(32,'sight','水坝广场与绅士运河 · 步行',0,'转机时步行游览，不另安排收费游船。')
- add(32,'gift','阿姆斯特丹 · 荷兰焦糖饼',8,'一到两包带回家。')
  add(33,'metro','厦门 · 机场至市区',25,'按落地后机场巴士或拼车预留，日期随实际到达时间调整。','CNY')
  add(33,'food','厦门 · 落地简餐',25,'返程落地当天。','CNY')
  // Meal prices are separate so a traveller can confirm one purchase at a time.
@@ -101,7 +98,7 @@ function simulatedExpenses(){
  for(const [day,title,price] of [[20,'巴黎 · 热巧克力',5],[22,'巴黎 · 马卡龙',5],[23,'布鲁塞尔 · 现烤华夫饼',5],[24,'沙勒罗瓦 · 候机饮料',4],[25,'佛罗伦萨 · 意式冰淇淋',4],[27,'罗马 · 提拉米苏',6],[29,'罗马 · 夜巴零食和水',5],[31,'米兰 · 咖啡和甜点',5],[32,'阿姆斯特丹 · 热饮和小吃',6]])add(day,'food',title,price)
  add(19,'other','全程 · 零星杂费',12,'公厕、纸巾、洗漱用品和换汇手续费等。')
  add(19,'other','全程 · 机动金',45,'用于临时改线、误车或价格上涨。若另记实际费用，请相应调减或删除此项。')
- return rows
+ return rows.concat(giftDefaults())
 }
 const expenseGroup=e=>e.bucket||e.category
 const matchesStatus=e=>budgetFilter==='all'||(budgetFilter==='paid'?e.paid:budgetFilter==='sim'?e.simulated:!e.paid)
@@ -180,6 +177,7 @@ function budgetPage(){
  <div class="distribution">${categories.map(y=>`<div style="width:${100*y.value/expected}%;background:${y.meta[2]}"></div>`).join('')}</div>
  ${categories.map(y=>`<button data-act="showgroup:${y.id}" class="cost-category"><span><i style="background:${y.meta[2]}"></i>${y.meta[0]}</span><span>${money(y.value)}<small>≈ ${money(y.value/rate('EUR'),'EUR')}</small></span></button>`).join('')||'<p class="hint">记下第一笔费用后查看分类。</p>'}</div></div>
  ${estimateGuide()}
+ <a href="#gifts" class="gift-jump">${ico('gift',20)} 伴手礼清单 <span>查看图片与购买进度 ${ico('chevron-right',16)}</span></a>
  <div class="ledger-heading between"><h2>费用明细</h2>${tabs([['all','全部'],['paid','已支出'],['plan','待支出'],['sim','模拟数据']],budgetFilter,'bfilter')}</div>
  <div class="ledger-filters">
  ${ledgerSelect('ledgerDay','按日期筛选',[['all','所有日期'],...days.map(d=>[String(d),dt(d)])],billDay)}
@@ -188,7 +186,7 @@ function budgetPage(){
  <span>${visible.length} 笔 · 小计 <b>${money(subtotal)}</b> ≈ ${money(subtotal/rate('EUR'),'EUR')}</span></div>
  <div class="ledger">${visible.map(e=>{
   const [label,ic,color]=GROUPS[expenseGroup(e)],value=cost(e),local=e.local==='CNY'?'EUR':e.local
-  return `<button data-act="expense:${e.id}" class="bill"><span class="bill-symbol" style="background:${color}17;color:${color}">${ico(ic,22)}</span>
+  return `<button data-act="expense:${e.id}" class="bill"><span class="bill-symbol ${e.gift?'gift-thumb':''}" style="background:${color}17;color:${color}">${e.gift?giftArt(e.gift.art):ico(ic,22)}</span>
   <span class="bill-name"><b>${html(e.title)}</b><small>${e.simulated?'<em>模拟数据</em>':''}${dt(e.day)} · ${label} · ${html(scopeTitle(e.scope))} · ${e.paid?'已支出':'待支出'}</small></span>
   <span class="bill-original"><small>${e.paid?'实付原币':'计划原币'} · ${e.currency}</small>${money(e.amount,e.currency)}</span>
   <span class="bill-estimate">${breakdown(value,local)}</span>${ico('pencil',16)}</button>`
@@ -207,6 +205,7 @@ function moneyDialog(title,k,id,content,del=false){
 }
 function editExpense(id){
  const e=trip.budget.expenses.find(x=>x.id===id)||{title:'',amount:null,day:Number(billDay)||day||20,currency:'EUR',local:'EUR',paid:false,category:billGroup==='all'?'food':billGroup,scope:member==='all'?'split':member,note:''}
+ if(expenseGroup(e)==='gift')return giftEdit(id)
  const f=moneyDialog(id?'编辑费用':'记一笔','expense',id,`
  ${field('title','费用名称',e.title,'text','required maxlength="95" placeholder="如阿姆斯特丹机场往返车票"')}
  <div class="pair">${priceField('amount','原币金额',e.amount)}${currencySelect('currency','付款币种',e.currency)}</div>
@@ -241,6 +240,7 @@ function fxDialog(){
 }
 function finishMoney(msg){closeAll();render();save(msg)}
 function moneyClick(action,id){
+ if(action.startsWith('gift'))return giftAction(action,id)
  switch(action){
  case 'member': member=id;budgetFilter=billDay=billGroup='all';render();break
  case 'breset':budgetFilter=billDay=billGroup='all';refreshLedger();break
@@ -270,6 +270,8 @@ document.addEventListener('submit',e=>{
  if(!k)return
  e.preventDefault()
  const v=Object.fromEntries(new FormData(f)),id=f.dataset.key,b=trip.budget
+ if(k==='gift')return saveGift(f,id,v)
+ if(k==='giftLimit'){b.giftLimit=+v.cap;return finishMoney('伴手礼预算已更新')}
  if(k==='person'){
   let name=v.name.trim()
   if(!name||members().some(x=>x.name===name&&x.id!==id))return toast('请填写不重复的昵称')

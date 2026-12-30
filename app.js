@@ -14,7 +14,7 @@ const KEY='roam.europe.january.v3',clone=x=>JSON.parse(JSON.stringify(x))
 const fresh=()=>clone({version:4,budget:newBudget(),year:2027,legs:BASELEGS,hotels:HOTELS,events:BASEEVENTS,hearts:[],title:'欧洲之旅'})
 let trip=fresh()
 let city='paris',day=20,slide=0,category='all',area='all',transport='legs',mapView='europe',timer
-const pages={home:'行程总览',map:'路线地图',travel:'交通指南',explore:'景点美食',budget:'旅行预算',likes:'我的收藏'}
+const pages={home:'行程总览',map:'路线地图',travel:'交通指南',explore:'景点美食',budget:'旅行预算',gifts:'伴手礼',likes:'我的收藏'}
 const page=()=>Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home'
 const leg=id=>trip.legs.find(x=>x.id===id),hotel=id=>trip.hotels.find(x=>x.city===id),evt=id=>trip.events.find(x=>x.id===id)
 const dateObj=n=>new Date(Date.UTC(trip.year,0,n||1))
@@ -138,7 +138,7 @@ function recs(){
  return `<div class="section-heading"><h2>探索${c.name}</h2>${btn('more',ico('images',17)+'全部景点与美食','plain-link')}</div>${gallery(arr.slice(0,3).concat(arr.length>3?[arr.at(-1)]:[]))}`
 }
 function head(){
- $('#nav').innerHTML=['home','map','travel','explore','budget'].map(k=>`<a href="#${k}" ${page()===k?'aria-current="page"':''}>${pages[k]}</a>`).join('')
+ $('#nav').innerHTML=['home','map','travel','explore','budget','gifts'].map(k=>`<a href="#${k}" ${page()===k?'aria-current="page"':''}>${pages[k]}</a>`).join('')
  $('#headtools').innerHTML=syncButton()+btn('likes',ico('heart',20,page()==='likes'?'active-heart':'')+`<span>我的收藏</span>${trip.hearts.length?`<em>${trip.hearts.length}</em>`:''}`,'likes','我的收藏')+btn('editor',ico('pencil-line',18)+'编辑行程','primary')
 }
 function tabs(list,cur,action){return `<div class="tabs">${list.map(([key,label])=>btn(action+':'+key,label,key===cur?'active':'')).join('')}</div>`}
@@ -169,7 +169,7 @@ function render(){
  destroyMaps()
  head()
  const k=page()
- $('#main').innerHTML=k==='home'?home():k==='map'?mapPage():k==='travel'?travelPage():k==='budget'?budgetPage():explore(k==='likes')
+ $('#main').innerHTML=k==='home'?home():k==='map'?mapPage():k==='travel'?travelPage():k==='budget'?budgetPage():k==='gifts'?giftPage():explore(k==='likes')
  if(k==='home')miniMap()
  if(k==='map')fullMap()
  revealActive()
