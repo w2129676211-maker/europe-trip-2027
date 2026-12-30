@@ -42,7 +42,11 @@ document.addEventListener('click',e=>{
   choose(r.city,x?.date);mapView=r.city;focal=x?.id||id;go('map');break
  }
  case 'more':case 'exploreAll':area='all';category='all';go('explore');break
- case 'category':category=id;render();break
+ case 'category':setCategory(id);break
+ case 'mealKind':mealKind=id;render();break
+ case 'randomMeal':chooseMeal();break
+ case 'resetMeals':area='all';go('food');setCategory('food');break
+ case 'localFood':area=id;category='food';mealKind='all';go('food');break
  case 'likes':area='all';category='all';go('likes');break
  case 'transport':transport=id;render();break
  case 'home':go('home');break
@@ -53,7 +57,7 @@ document.addEventListener('click',e=>{
   if(page()==='likes')render()
   break
  case 'previous':case 'next':{
-  let items=LIB.filter(x=>(page()!=='likes'||isLiked(x.id))&&(!['explore','likes'].includes(page())||((category==='all'||x.type===category)&&(area==='all'||x.city===area))))
+  let items=['explore','likes'].includes(page())?matchExplore(page()==='likes'):LIB.filter(x=>x.city===ITEM[id].city&&x.type===ITEM[id].type)
   if(!items.length){topDialog().close();break}
   let idx=items.findIndex(x=>x.id===id)
   topDialog().close();itemDialog(items[(idx+(a==='next'?1:-1)+items.length)%items.length].id);break
@@ -104,5 +108,9 @@ document.addEventListener('touchend',e=>{
  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)navigateSlide(dx<0?'next':'prev')
  start=null
 },{passive:true})
-window.addEventListener('hashchange',()=>{closeAll();render();window.scrollTo(0,0)})
+window.addEventListener('hashchange',()=>{
+ closeAll()
+ if(page()==='explore'){category=location.hash==='#food'?'food':'all';mealKind='all'}
+ render();window.scrollTo(0,0)
+})
 initShared()

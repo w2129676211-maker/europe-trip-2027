@@ -93,3 +93,31 @@
  .gift-page .money-actions button{padding:7px;font-size:.78rem}
 }
 
+
+.gift-art.idea-art{background-image:url(assets/ideas.jpg);background-size:300% 300%}
+.gift-jump.ideas-link{margin:0 0 19px;padding:9px 15px;display:flex}
+.ideas-link .idea-mini{margin-left:0;padding-left:10px}
+.ideas-link .idea-mini .gift-art{width:38px;height:38px;margin-left:-15px;border-radius:50%;border:2px solid white}
+.idea-intro{color:#5e656e;margin:11px 0 20px}
+.idea-total{background:#fff4ee;padding:13px 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px 18px;border-radius:14px;margin-bottom:22px;font-size:.9rem;color:#64524a}
+.idea-total span:first-child{color:#963c26;font-weight:600}
+.ideas-page .gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.idea h3{font-size:1.15rem}
+.idea p{color:#596169;font-size:.95rem;margin:0 0 3px}
+.idea .gift-body{gap:11px;padding:18px 21px 19px}
+.idea .gift-body .between{margin-top:auto;padding-top:9px;gap:10px;flex-wrap:wrap;border-top:1px solid var(--rule)}
+.idea .gift-price{padding:0;margin:0}
+.idea .between button{min-height:37px;font-size:.9rem;padding:8px 13px}
+.idea .gift-detail{font-size:.84rem;margin-bottom:3px}
+@media(max-width:950px){.ideas-page .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .ideas-page .gift-grid{grid-template-columns:minmax(0,1fr)}
+ .ideas-page h1{font-size:1.34rem}
+ .idea-intro,.idea-total{font-size:.84rem}
+ .ideas-page .section-heading a{padding:7px 11px;font-size:.84rem}
+ .idea .gift-image{display:block;position:relative;flex:0 0 auto}
+ .idea .gift-city{position:absolute;margin:0;padding:5px 9px;box-shadow:0 1px 8px #34201422}
+ .idea .gift-body{padding:15px 16px;gap:6px}
+ .ideas-link .idea-mini .gift-art{width:31px;height:31px}
+}
+

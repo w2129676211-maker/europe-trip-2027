@@ -23,7 +23,7 @@ const amount = z.number().finite().nonnegative().max(99999999)
 const person = z.object({id,name:z.string().trim().min(1).max(24),cap:amount.nullable(),currency})
 const gift=z.object({
  city:z.enum(["paris","brussels","pisa","florence","rome","milan","amsterdam"]),
- qty:z.number().int().min(1).max(999),art:z.number().int().min(-1).max(11),
+ qty:z.number().int().min(1).max(999),art:z.number().int().min(-1).max(20),
  recipient:z.string().max(100),shop:z.string().max(180),restoreSim:z.boolean().optional()
 })
 const expense = z.object({id,title,note,day:date,amount,currency,local:currency,paid:z.boolean(),scope:id,
