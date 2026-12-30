@@ -12,8 +12,6 @@ const CITIES=[
 ].map(([id,name,en,flag,country,lat,lng,pic,pos])=>({id,name,en,flag,country,p:[lat,lng],pic,pos}))
 const CITY=Object.fromEntries(CITIES.map(c=>[c.id,c]))
 const PLACES=[
- ['kul','kul','双子塔','Petronas Twin Towers',3.15785,101.71169,'从城中城公园望向双塔，水池把夜色和灯光收进同一个画面。出发前有空再去。'],
- ['doh','doh','西湾天际线','West Bay · Doha Corniche',25.29717,51.53982,'从滨海大道隔海看西湾的高楼。这次在多哈转机，是否进城要看中转时间和入境条件。'],
  ['montmartre','paris','蒙马特圣心大教堂','Basilique du Sacré-Cœur',48.88653,2.34305,'沿阶梯登上蒙马特高地，晴天能从教堂前的平台看见大半个巴黎。'],
  ['abbesses','paris','阿贝斯广场','Place des Abbesses',48.88437,2.33866,'从小丘广场沿石板路下山，找一找广场上那座新艺术风格的绿色地铁入口。'],
  ['louvre','paris','卢浮宫','Musée du Louvre',48.86061,2.33764,'从玻璃金字塔进入，留半天给最想看的展厅。黄昏回到广场，看看宫殿和金字塔的倒影。'],
@@ -38,7 +36,6 @@ const PLACES=[
  ['centraal','amsterdam','阿姆斯特丹中央车站','Amsterdam Centraal',52.37844,4.8999,'从史基浦机场搭荷兰国铁进城，在中央车站南侧看红砖钟楼。返程也从这里乘车，提前查看前往 Schiphol Airport 的站台和班次。'],
  ['dam','amsterdam','水坝广场','De Dam',52.37305,4.8924,'从中央车站沿 Damrak 大街向南走到广场。站在国家纪念碑旁，正对面就是阿姆斯特丹王宫。'],
  ['amsterdam','amsterdam','绅士运河','Herengracht',52.37368,4.88679,'从水坝广场向西，在巴托洛蒂宅邸附近沿河散步，看看运河屋的山墙和倒影。有时间再绕到下一座桥。'],
- ['xiamen','xiamen','演武大桥滨海风光','Yanwu Bridge',24.43561,118.08551,'抵达厦门后如有余暇，可从演武路一侧走上观景步道，回望双子塔，远眺鼓浪屿。']
 ].map(([id,city,name,en,lat,lng,desc])=>({id,pic:id,city,name,en,p:[lat,lng],desc,type:'place'}))
 // Dish, map search area, typical per-person planning range (EUR) and serving notes.
 const FOODS=[

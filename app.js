@@ -1,7 +1,7 @@
 'use strict'
 const $=(q,node=document)=>node.querySelector(q), $$=(q,node=document)=>[...node.querySelectorAll(q)]
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const photo=id=>`assets/photos/${id}.jpg`, pic=(id,alt='',cl='')=>`<img class="${cl}" src="${photo(id)}" loading="lazy" alt="${html(alt)}">`
+const photo=id=>`assets/photos/${ITEM[id]?.pic||id}.jpg`, pic=(id,alt='',cl='')=>`<img class="${cl}" src="${photo(id)}" loading="lazy" alt="${html(alt)}">`
 const flag=c=>`<img class="flag" src="assets/flags/${c.flag}.svg" alt="${c.country}">`
 function ico(name,size=19,cl=''){
  const icon=lucide.icons[name.replace(/(^|-)([a-z])/g,(_,a,b)=>b.toUpperCase())]
@@ -13,9 +13,9 @@ function ext(url,body,cl=''){return `<a class="${cl}" href="${html(url)}" target
 const KEY='roam.europe.january.v3',clone=x=>JSON.parse(JSON.stringify(x))
 const fresh=()=>clone({version:4,budget:newBudget(),year:2027,legs:BASELEGS,hotels:HOTELS,events:BASEEVENTS,hearts:[],title:'欧洲之旅'})
 let trip=fresh()
-let city='paris',day=20,slide=0,category=location.hash==='#food'?'food':'all',area='all',transport='legs',mapView='europe',timer
+let city='paris',day=20,slide=0,category=placeHash()?'place':location.hash==='#walks'?'walk':location.hash==='#food'?'food':'all',area='all',transport='legs',mapView='europe',timer
 const pages={home:'行程总览',map:'路线地图',travel:'交通指南',explore:'景点美食',budget:'旅行预算',gifts:'伴手礼',ideas:'伴手礼灵感',likes:'我的收藏'}
-const page=()=>location.hash==='#food'?'explore':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home'
+const page=()=>currentWalk()||placeHash()||['#walks','#food'].includes(location.hash)?'explore':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home'
 const leg=id=>trip.legs.find(x=>x.id===id),hotel=id=>trip.hotels.find(x=>x.city===id),evt=id=>trip.events.find(x=>x.id===id)
 const dateObj=n=>new Date(Date.UTC(trip.year,0,n||1))
 const dt=(n,short=false)=>n?(short?`${dateObj(n).getUTCMonth()+1}.${String(dateObj(n).getUTCDate()).padStart(2,'0')}`:`${dateObj(n).getUTCMonth()+1}月${dateObj(n).getUTCDate()}日`):'待定'
@@ -58,7 +58,7 @@ function dialog(title,body,cl=''){
 function closeAll(){for(let d of $$('dialog[open]').reverse())d.close()}
 function go(where){closeAll();if(page()===where){render();scrollTo({top:0,behavior:'instant'})}else location.hash=where}
 function choose(id,d){city=id;day=d??dates(city)[0]??null}
-const slides=[['paris','巴黎','埃菲尔铁塔'],['brussels','布鲁塞尔','大广场'],['pisa','比萨','奇迹广场'],['florence','佛罗伦萨','圣母百花大教堂'],['rome','罗马','斗兽场'],['milan','米兰','米兰大教堂'],['amsterdam','阿姆斯特丹','绅士运河'],['xiamen','厦门','海岸线'],['kul','吉隆坡','双子塔'],['doh','多哈','西湾天际线']]
+const slides=[['paris','巴黎','埃菲尔铁塔'],['brussels','布鲁塞尔','大广场'],['pisa','比萨','奇迹广场'],['florence','佛罗伦萨','圣母百花大教堂'],['rome','罗马','斗兽场'],['milan','米兰','米兰大教堂'],['amsterdam','阿姆斯特丹','绅士运河']]
 function hero(){
  const {a,b,len}=dateRange(),[img,where,place]=slides[slide]
  return `<section class="hero" aria-label="旅行封面">
@@ -135,16 +135,18 @@ const foodRange=r=>`€${r.low}–${r.high}`
 const eatery=r=>DINING[r.id]
 function matchExplore(likes){
  return LIB.filter(x=>(!likes||isLiked(x.id))&&(area==='all'||x.city===area)&&(category==='all'||x.type===category)
+  &&(category!=='place'||matchesPlace(x))
   &&(category!=='food'||mealKind==='all'||(mealKind==='cheap'?x.high<=10:mealKind==='shop'?!!eatery(x):x.meal===mealKind)))
 }
 function gallery(data){
  return `<div class="gallery">${data.map(r=>{
  const food=r.type==='food'
- return `<article class="tile"><button data-act="item:${r.id}"><div class="frame">${pic(r.pic,r.name)}${food?`<span class="dish-price">${foodRange(r)}</span>`:''}</div><div class="tile-copy"><b>${r.name}</b><span>${CITY[r.city].name} · ${food?r.zone:'景点'}</span>${food?`<small>${r.en}</small>`:''}</div></button>${heart(r.id)}</article>`}).join('')}</div>`
+ return `<article class="tile"><button data-act="item:${r.id}"><div class="frame">${pic(r.pic,r.name)}${food?`<span class="dish-price">${foodRange(r)}</span>`:sightLabel(r)}</div><div class="tile-copy"><b>${r.name}</b><span>${CITY[r.city].name} · ${food?r.zone:centreDistance(r)==='市中心'?'市中心':'距中心'+centreDistance(r)}</span>${food?`<small>${r.en}</small>`:`<small class="sight-kind">${inPlan(r)?'已排行程':'可选'} · ${placeLabels[visitGuide[r.id][0]]||'城市地标'}</small>`}</div></button>${heart(r.id)}</article>`}).join('')}</div>`
 }
 function recs(){
  const c=CITY[city],places=PLACES.filter(x=>x.city===city),food=FOODS.filter(x=>x.city===city)
- return `<div class="section-heading"><h2>探索${c.name}</h2>${btn('more',ico('images',17)+'全部景点与美食','plain-link')}</div>${gallery(places.slice(0,4))}
+ if(!WALKS[city])return ''
+ return `<a href="#walk-${city}" class="gift-jump walk-jump">${ico('footprints',18)}${c.name}城市漫步<span>${WALKS[city].distance} 公里 ${ico('chevron-right',16)}</span></a><div class="section-heading"><h2>探索${c.name}</h2>${btn('more',ico('images',17)+'全部景点与美食','plain-link')}</div>${gallery(places.slice(0,4))}
  ${food.length?`<div class="section-heading local-eats"><h2>在${c.name}吃什么</h2>${btn('localFood:'+city,ico('utensils',17)+'查看 '+food.length+' 道美食','plain-link')}</div>${gallery(food.slice(0,4))}`:''}`
 }
 function mealToolbar(data){
@@ -154,13 +156,13 @@ function mealToolbar(data){
 }
 function explore(likes){
  const food=category==='food'
- const cities=food?CITIES.filter(c=>FOODS.some(x=>x.city===c.id)):CITIES
+ const cities=CITIES.filter(c=>walkKeys.includes(c.id))
  if(!cities.some(c=>c.id===area))area='all'
  const data=matchExplore(likes)
- return `<section class="shell inner"><div class="section-heading"><h1>${likes?'我的收藏':'景点与美食'}</h1><label class="select-wrap"><select id="area" aria-label="按城市筛选"><option value="all">${food?'欧洲七站':'全部城市'}</option>${cities.map(c=>`<option value="${c.id}"${area===c.id?' selected':''}>${c.name}</option>`).join('')}</select>${ico('chevron-down',17)}</label></div>
- ${tabs([['all','全部'],['place','景点'],['food','美食']],category,'category')}
- ${food?mealToolbar(data):''}
- ${data.length?gallery(data):`<div class="empty">${ico(likes?'heart':'images',35)}<h3>${likes?'没有匹配的收藏':'没有匹配的内容'}</h3>${food?btn('resetMeals','查看欧洲美食','primary'):btn('exploreAll','查看全部景点与美食','primary')}</div>`}</section>`
+ return `<section class="shell inner"><div class="section-heading"><h1>${likes?'我的收藏':'景点与美食'}</h1><label class="select-wrap"><select id="area" aria-label="按城市筛选"><option value="all">欧洲七站</option>${cities.map(c=>`<option value="${c.id}"${area===c.id?' selected':''}>${c.name}</option>`).join('')}</select>${ico('chevron-down',17)}</label></div>
+ ${tabs([['all','全部'],['place','景点'],['food','美食'],...(likes?[]:[['walk','城市漫步']])],category,'category')}
+ ${food?mealToolbar(data):category==='place'?placeTools(data):''}
+ ${category==='walk'?walkListing():data.length?gallery(data):`<div class="empty">${ico(likes?'heart':'images',35)}<h3>${likes?'没有匹配的收藏':'没有匹配的内容'}</h3>${category==='place'?btn('resetPlaces','查看欧洲景点','primary'):food?btn('resetMeals','查看欧洲美食','primary'):btn('exploreAll','查看全部景点与美食','primary')}</div>`}</section>`
 }
 function foodDetails(r){
  const s=eatery(r)
@@ -176,8 +178,8 @@ function chooseMeal(){
  itemDialog(lastMeal)
 }
 function setCategory(k){
- category=k;mealKind='all'
- if(page()==='explore')history.replaceState(null,'',k==='food'?'#food':'#explore')
+ category=k;mealKind='all';placeKind='all'
+ if(page()==='explore')history.replaceState(null,'',k==='walk'?'#walks':k==='food'?'#food':k==='place'?'#places':'#explore')
  render()
 }
 function head(){
@@ -186,11 +188,12 @@ function head(){
 }
 function tabs(list,cur,action){return `<div class="tabs">${list.map(([key,label])=>btn(action+':'+key,label,key===cur?'active':'')).join('')}</div>`}
 function itemDialog(id){
+ if(ITEM[id]?.walk)return go('walk-'+ITEM[id].city)
  const r=ITEM[id],c=CITY[r.city],included=trip.events.find(e=>e.ref===id)
  const shop=eatery(r)
  let url=gmap(r.p||(shop?shop[0]+' '+shop[1]:r.en+' near '+r.near+', '+c.en))
- let modal=dialog(c.name+' · '+(r.type==='place'?'景点':'美食'),`<div class="item-img">${pic(id,r.name)}${heart(id)}${btn('previous:'+id,ico('chevron-left',22),'glass previous','上一张')}${btn('next:'+id,ico('chevron-right',22),'glass next','下一张')}</div><div class="item-info"><h2>${r.name}</h2><small>${r.en}</small><p>${r.desc}</p>${r.type==='food'?foodDetails(r):''}
- <div class="buttons">${btn(included?'viewday:'+included.id:'include:'+id,(included?ico('calendar-check')+dt(included.date)+' 查看行程':ico('plus')+'加入行程'),'primary')}${r.p?btn('showplace:'+id,ico('map')+'地图定位','soft'):''}${ext(url,ico('navigation')+(r.p?'打开导航':shop?'在地图看店铺':'搜索附近餐厅'),'soft')}</div>${creditLine(id)}</div>`,'item-dialog')
+ let modal=dialog(c.name+' · '+(r.type==='place'?'景点':'美食'),`<div class="item-img">${pic(id,r.name)}${heart(id)}${sightPhotoButton(r)}${btn('previous:'+id,ico('chevron-left',22),'glass previous','上一张')}${btn('next:'+id,ico('chevron-right',22),'glass next','下一张')}</div><div class="item-info"><h2>${r.name}</h2><small>${r.en}</small>${r.type==='food'?`<p>${r.desc}</p>${foodDetails(r)}`:sightDetails(r)}
+ <div class="buttons">${btn(included?'viewday:'+included.id:'include:'+id,(included?ico('calendar-check')+dt(included.date)+' 查看行程':ico('plus')+'加入行程'),'primary')}${r.p?btn('showplace:'+id,ico('map')+'地图定位','soft'):''}${ext(url,ico('navigation')+(r.p?'打开导航':shop?'在地图看店铺':'搜索附近餐厅'),'soft')}</div>${creditLine(r.pic)}</div>`,r.type==='place'?'item-dialog visit-dialog':'item-dialog')
  modal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')$('.'+(e.key==='ArrowLeft'?'previous':'next'),modal).click()})
 }
 function revealActive(){
@@ -204,12 +207,13 @@ function revealActive(){
 function render(){
  destroyMaps()
  head()
- const k=page()
- $('#main').innerHTML=k==='home'?home():k==='map'?mapPage():k==='travel'?travelPage():k==='budget'?budgetPage():k==='gifts'?giftPage():k==='ideas'?ideaPage():explore(k==='likes')
+ const k=page(),guide=currentWalk()
+ $('#main').innerHTML=guide?walkPage(guide):k==='home'?home():k==='map'?mapPage():k==='travel'?travelPage():k==='budget'?budgetPage():k==='gifts'?giftPage():k==='ideas'?ideaPage():explore(k==='likes')
  if(k==='home')miniMap()
  if(k==='map')fullMap()
+ if(guide)makeWalkMap(guide)
  revealActive()
- document.title=k==='home'?trip.title:pages[k]+' · '+trip.title
+ document.title=k==='home'?trip.title:(guide?CITY[guide].name+'城市漫步':location.hash==='#walks'?'城市漫步':pages[k])+' · '+trip.title
 }
 function travelPage(){
  return `<section class="shell inner"><div class="section-heading"><h1>交通指南</h1>${btn('allmap',ico('map')+'路线地图','soft')}</div>
