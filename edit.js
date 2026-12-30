@@ -75,7 +75,7 @@ function editLeg(id){
 function editEvent({id,ref,c=city}={}){
  let r=ref?ITEM[ref]:null,prev=evt(id)
  c=prev?.city||r?.city||c
- let x=prev||{city:c,date:c===city&&day?day:dates(c)[0]||leg('bus').end||leg('bus').start,time:'',title:r?.name||'',note:'',kind:r?.type||'other',ref:r?.id}
+ let x=prev||{city:c,date:c===city&&day?day:dates(c)[0]||leg('bus').end||leg('bus').start,time:'',title:r?.name||'',note:r?.type==='food'?[r.en,...(eatery(r)?.slice(0,2)||[r.zone]),'人均估计 '+foodRange(r)].join(' · '):'',kind:r?.type||'other',ref:r?.id}
  let el=dialog((id?'修改安排':'添加安排')+' · '+CITY[c].name,`<form class="form pad" data-type="event" data-city="${c}" data-id="${id||''}" data-ref="${x.ref||''}">
  ${x.ref?`<div class="leg-preview">${pic(x.ref)}<b>${html(ITEM[x.ref].en)}</b></div>`:''}
  ${field('title','安排名称',x.title,'text','required maxlength="85" placeholder="景点、餐厅或其他安排"')}

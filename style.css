@@ -406,3 +406,35 @@ hr{border:none;border-top:1px solid var(--rule);margin:22px 0}
  .plan .days button{padding:8px 10px}
 }
 @media(max-width:375px){.stop{flex-basis:107px}.city-copy small{font-size:.8125rem}.dots{gap:4px}}
+
+.dish-price{background:#17242adc;color:white;padding:5px 11px;border-radius:22px;position:absolute;left:12px;bottom:12px;font-weight:600;letter-spacing:.01em;font-size:.85rem}
+.tile-copy small{display:block;color:var(--muted);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.local-eats{margin:38px 0 20px}
+.meal-tools{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:-8px;padding:15px 0 8px;border-top:1px solid var(--rule)}
+.meal-tools .tabs{margin:0;flex-wrap:wrap;gap:8px}
+.meal-tools .tabs button,.meal-tools .soft{font-size:.9rem;padding:7px 13px;min-height:36px}
+.meal-tools .tabs button.active{background:#ffede8;color:#bf3618}
+.meal-tools .soft{background:white;border:1px solid #f5bfaf;color:#cb3f21}
+.meal-note{color:#656e78;font-size:.89rem;margin:4px 0 20px}
+.meal-info{background:#f5f6f7;padding:14px 16px;border-radius:12px;display:grid;gap:7px;margin-top:15px;font-size:.93rem}
+.meal-info small{margin:0;font-size:.82rem}
+.restaurant{padding-top:9px;border-top:1px solid #e4e7e9}
+.restaurant a{color:#af3519;font-size:.87rem;margin-left:11px}
+@media(max-width:760px){
+ .local-eats{margin:28px 0 14px}
+ .local-eats h2{font-size:1.12rem}
+ .meal-tools{gap:9px;padding-top:13px}.meal-tools .tabs{gap:6px}
+ .meal-tools .tabs button,.meal-tools .soft{font-size:.8rem;padding:6px 10px;min-height:32px}
+ .meal-note{font-size:.8rem;margin-bottom:14px}
+ .dish-price{font-size:.76rem;padding:4px 9px;left:8px;bottom:8px}
+ .tile-copy small{font-size:.78rem}
+ .tile-copy span{font-size:.8rem}
+}
+
+
+@media(max-width:600px){
+ .meal-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .meal-tools .tabs{display:contents}
+ .meal-tools .tabs button,.meal-tools .soft{font-size:clamp(.69rem,3.2vw,.83rem);padding-inline:0;gap:3px;white-space:nowrap}
+ .meal-tools .soft .ico{width:14px}
+}

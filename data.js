@@ -40,19 +40,55 @@ const PLACES=[
  ['amsterdam','amsterdam','绅士运河','Herengracht',52.37368,4.88679,'从水坝广场向西，在巴托洛蒂宅邸附近沿河散步，看看运河屋的山墙和倒影。有时间再绕到下一座桥。'],
  ['xiamen','xiamen','演武大桥滨海风光','Yanwu Bridge',24.43561,118.08551,'抵达厦门后如有余暇，可从演武路一侧走上观景步道，回望双子塔，远眺鼓浪屿。']
 ].map(([id,city,name,en,lat,lng,desc])=>({id,pic:id,city,name,en,p:[lat,lng],desc,type:'place'}))
+// Dish, map search area, typical per-person planning range (EUR) and serving notes.
 const FOODS=[
- ['nasi','kul','椰浆饭','Nasi lemak','椰奶饭配叁巴酱、花生和小鱼干，出发前再吃一顿熟悉的早餐。'],
- ['machboos','doh','香料焖饭','Machboos','慢炖的肉汁和香料渗入长粒米，转机时可以留意机场的阿拉伯餐厅。'],
- ['croissant','paris','黄油可颂','Croissant au beurre','早上在面包店点一只黄油可颂，掰开酥脆的外壳，趁热配一杯咖啡。'],
- ['waffle','brussels','布鲁塞尔华夫饼','Gaufre de Bruxelles','外脆内软的长方形华夫饼，配一层糖粉，或者再加鲜奶油和草莓。'],
- ['cecina','pisa','鹰嘴豆薄饼','Cecina','托斯卡纳街头的咸香薄饼。用鹰嘴豆粉和橄榄油烤成，热着吃最香。'],
- ['steak','florence','佛罗伦萨牛排','Bistecca alla fiorentina','厚切带骨牛排适合两人分享。点餐前先问清重量、计价单位和熟度。'],
- ['carbonara','rome','罗马蛋奶意面','Pasta alla carbonara','用蛋黄、佩科里诺奶酪、黑胡椒和腌猪颊肉拌成浓郁的酱汁。'],
- ['gelato','rome','意式冰淇淋','Gelato artigianale','散步时选两种口味，试试开心果配榛子，或柠檬配草莓。'],
- ['risotto','milan','藏红花烩饭','Risotto alla milanese','藏红花给米粒染上温暖的金黄色，浓郁的奶酪香很适合一月的米兰。'],
- ['stroop','amsterdam','荷兰焦糖华夫饼','Stroopwafel','两层薄脆夹着焦糖糖浆，把饼搁在热咖啡杯口一会儿，夹心就会变软。'],
- ['shacha','xiamen','厦门沙茶面','Shacha noodles','浓浓的沙茶汤裹着面条，按自己的口味加鲜虾、豆腐泡或瘦肉。']
-].map(([id,city,name,en,desc])=>({id,city,name,en,desc,pic:id,type:'food'}))
+ ['pho','paris','越南牛肉河粉','Phở bò','面饭',12,17,'卢浮宫北侧','Opéra','逛完卢浮宫想喝点热汤，可以往歌剧院方向走。点一碗牛肉粉，先尝原汤，再挤青柠、加香草。'],
+ ['durum','brussels','土耳其烤肉卷','Dürüm kebab','街头',9,15,'大广场南侧','Rue du Midi','在撒尿小童附近想快点吃饱，就选这卷。薄饼包现切烤肉和生菜，点蒜酱或微辣酱，带走也方便。'],
+ ['dumpling','milan','中式饺子','Ravioli cinesi','街头',5,10,'米兰唐人街','Via Paolo Sarpi','从城堡逛到森皮奥内公园后，想念中餐可以去保罗萨尔皮街。先点一份热饺子，蘸醋吃。'],
+ ['satay','amsterdam','印尼沙爹鸡串','Saté ayam','正餐',12,19,'中央车站附近','Amsterdam Centraal','烤鸡串配花生酱，想吃饱就找带米饭的套餐。转机时间短，先问餐厅出餐要多久。'],
+ ['falafel','paris','炸豆丸子口袋饼','Falafel pita','街头',8,12,'玛黑区','Rue des Rosiers','香脆的鹰嘴豆丸子塞进皮塔饼，加酸黄瓜、卷心菜和芝麻酱。逛玛黑区小店时可以买一份边走边吃。'],
+ ['jambon','paris','黄油火腿法棍','Jambon-beurre','街头',5,9,'巴黎北站附近','Gare du Nord','去布鲁塞尔前，如果想把午餐带上火车，找面包店买一根夹法式火腿和黄油的法棍。'],
+ ['ramen','paris','日式酱油拉面','Shoyu ramen','面饭',12,18,'圣安娜街','Rue Sainte-Anne','看完展览后，来一碗热面配溏心蛋和叉烧。搜日文菜单上的「醤油」就能找到酱油汤底。'],
+ ['croissant','paris','黄油可颂','Croissant au beurre','甜点',1.5,3,'蒙马特','Abbesses','早上在面包店点一只黄油可颂，掰开酥脆的外壳，趁热配一杯咖啡。'],
+ ['waffle','brussels','布鲁塞尔华夫饼','Gaufre de Bruxelles','甜点',4,9,'大广场','Grand Place','长方形的华夫饼外脆内软。喜欢清淡的撒糖粉就好，也可以加鲜奶油和草莓。'],
+ ['fries','brussels','比利时薯条','Frites belges','街头',4,7,'证券交易所广场','Bourse','挑一家现炸薯条摊，先点小份，加一勺当地常见的微辣安达卢西亚酱。菜单上找 sauce andalouse。'],
+ ['mussels','brussels','青口配薯条','Moules-frites','正餐',22,32,'圣卡特琳广场','Sainte-Catherine','想认真吃一顿时，点一锅白葡萄酒或芹菜洋葱煮青口。面包蘸锅底的汤汁也好吃。'],
+ ['banh','brussels','越南法棍','Bánh mì','街头',7,11,'市中心步行区','Bourse','酥脆面包夹烤肉、腌萝卜和香菜。离开市区去坐机场大巴之前，适合带走做午餐。'],
+ ['cecina','pisa','鹰嘴豆薄饼','Cecina','街头',3,6,'比萨老城','Borgo Stretto','切片趁热撒黑胡椒，也可以夹进扁面包。午饭后要去佛罗伦萨，可以把它当作散步时的小点心。'],
+ ['kebab','pisa','旋转烤肉夹饼','Döner kebab','街头',6,10,'比萨中央车站','Pisa Centrale','晚上从机场到中央车站时，搜一下还在营业的 kebab 店。想吃面包夹肉选 panino，想吃薄饼卷选 piadina。'],
+ ['biryani','pisa','南亚香料炖饭','Chicken biryani','面饭',8,14,'车站北侧','Piazza Vittorio Emanuele II','长粒米配香料和鸡肉，适合赶了一天路后想吃米饭的时候。怕辣可以要一份酸奶酱 raita。'],
+ ['focaccia','pisa','橄榄油佛卡夏','Focaccia','街头',3,7,'老城步行街','Corso Italia','在面包房找刚出炉、表面带橄榄油和粗盐的切块。带一片上去佛罗伦萨的火车也很方便。'],
+ ['vongole','pisa','蛤蜊意面','Spaghetti alle vongole','正餐',13,20,'阿尔诺河畔','Lungarno Pacinotti','喜欢海鲜可以把这道留给午餐。蒜香、橄榄油和蛤蜊汁裹着面条，记得给回车站取行李留点时间。'],
+ ['lampredotto','florence','托斯卡纳牛肚包','Panino al lampredotto','街头',5,9,'中央市场','Mercato Centrale Firenze','软炖牛肚切碎后夹进面包，配欧芹青酱。吃得惯内脏的话，可以请店员把面包稍稍蘸一下肉汤。'],
+ ['tagliatelle','florence','慢炖肉酱宽面','Tagliatelle al ragù','正餐',11,17,'圣洛伦佐街区','San Lorenzo Firenze','宽面裹着浓稠肉酱。只在佛罗伦萨住一晚，又想把晚餐控制在十几欧元，可以考虑它。'],
+ ['tiramisu','florence','提拉米苏','Tiramisù','甜点',4,8,'老桥北侧','Ponte Vecchio','看完老桥夜景找杯装提拉米苏。两人吃一杯也够尝到咖啡、可可和马斯卡彭的层次。'],
+ ['steak','florence','佛罗伦萨牛排','Bistecca alla fiorentina','正餐',30,50,'市中心','Mercato Centrale Firenze','想和旅伴合点一道大菜再选它。价格按两人分食粗估，点菜前问清整块重量、总价和熟度。'],
+ ['suppli','rome','拉丝炸饭团','Supplì','街头',2,5,'特拉斯提弗列','Trastevere Roma','掰开金黄的脆壳，里面是番茄烩饭和融化的马苏里拉。饿得不多时，一颗就很适合垫肚子。'],
+ ['pizza','rome','罗马切片披萨','Pizza al taglio','街头',5,10,'罗马特米尼站','Roma Termini','柜台前比划想要的大小，通常按重量算钱。可以各切一小块土豆迷迭香和番茄口味。'],
+ ['butter','rome','黄油咖喱鸡配烤饼','Butter chicken & naan','正餐',12,19,'埃斯奎利诺区','Piazza Vittorio Emanuele II Roma','连续吃了几顿面包和意面，换成番茄奶油咖喱鸡。烤饼撕开蘸酱，点单时确认米饭或饼是否另算。'],
+ ['carbonara','rome','罗马蛋奶意面','Pasta alla carbonara','正餐',11,17,'万神殿一带','Pantheon Roma','蛋黄、佩科里诺奶酪、黑胡椒和腌猪颊肉拌成浓郁的酱汁。逛完万神殿后可以找附近的家常菜馆。'],
+ ['gelato','rome','意式冰淇淋','Gelato artigianale','甜点',3,6,'纳沃纳广场','Piazza Navona','散步时选两种口味，试试开心果配榛子，或柠檬配草莓。'],
+ ['panzerotti','milan','番茄芝士炸馅饼','Panzerotto','街头',3,6,'米兰大教堂旁','Duomo Milano','逛完长廊想吃点热的，可以试试这只半月形馅饼。里面的芝士很烫，先撕开一个小口。'],
+ ['poke','milan','夏威夷拌饭碗','Poké bowl','面饭',10,15,'米兰中央车站','Milano Centrale','想吃米饭和蔬菜，可以自选米饭底、鱼肉或豆腐，再加毛豆和黄瓜。点单前看看哪些配料需要加价。'],
+ ['katsu','milan','日式炸猪排咖喱饭','Katsu curry','面饭',12,18,'布雷拉附近','Brera Milano','外壳酥脆的炸猪排配热咖喱饭，适合冬天走累了坐下来吃。菜单也可以找カツカレー。'],
+ ['cutlet','milan','米兰炸肉排','Cotoletta alla milanese','正餐',16,26,'运河区','Navigli Milano','柠檬挤在面包糠外壳上，切开再蘸一点盘里的肉汁。看到大份可以先问是否适合两人分享。'],
+ ['risotto','milan','藏红花烩饭','Risotto alla milanese','正餐',13,20,'布雷拉街区','Brera Milano','藏红花给米粒染上金黄色，配上浓郁的奶酪香。适合留给米兰的晚餐。'],
+ ['roti','amsterdam','苏里南咖喱卷饼','Surinaamse roti rol','街头',8,13,'中央车站周边','Amsterdam Centraal','用薄饼卷住咖喱鸡、土豆和长豆。转机时间有限，想边走边吃可以搜 roti rol 这个卷饼版本。'],
+ ['herring','amsterdam','荷兰鲱鱼三明治','Broodje haring','街头',5,9,'辛格运河','Singel Amsterdam','喜欢鱼鲜味的话可以点夹洋葱和酸黄瓜的鲱鱼面包。第一次尝试，和旅伴买一个分着吃。'],
+ ['bitter','amsterdam','荷兰炸肉丸','Bitterballen','街头',7,12,'水坝广场附近','Dam Amsterdam','炸得焦脆的小球藏着滚烫的浓肉馅，通常配芥末。按一小份估价，坐下来和旅伴一起分。'],
+ ['padthai','amsterdam','泰式炒河粉','Pad Thai','面饭',12,18,'中央车站东侧','Zeedijk Amsterdam','酸甜的炒河粉加豆芽和花生，挤点青柠。去车站前想吃一顿热饭，可以选这条街附近的泰餐。'],
+ ['stroop','amsterdam','荷兰焦糖华夫饼','Stroopwafel','甜点',3,9,'斯普伊街','Spuistraat','两层薄脆夹着焦糖糖浆，把饼搁在热咖啡杯口一会儿，夹心就会变软。也可以带几包给家人。']
+].map(([id,city,name,en,meal,low,high,zone,near,desc])=>({id,city,name,en,meal,low,high,zone,near,desc,pic:id,type:'food'}))
+const DINING={
+ cecina:['Il Montino','Via del Monte 1, Pisa','https://www.pizzeriailmontino.it/'],
+ pho:['Phở 14 · Opéra','17 Rue Molière, Paris','https://www.pho14paris.fr/fr/contact'],
+ durum:['Kebap House','Rue du Midi 124, Bruxelles','https://kebaphouse.be/'],
+ lampredotto:['Famiglia Bambi','Mercato Centrale, Firenze','https://www.mercatocentrale.it/firenze/artigiani/il-lampredotto-famiglia-bambi/'],
+ suppli:['Supplì Roma','Trastevere, Roma','https://www.suppliroma.it/'],
+ dumpling:['La Ravioleria Sarpi','Via Paolo Sarpi 27, Milano','https://www.laravioleriasarpi.com/'],
+ panzerotti:['Luini','Via Santa Radegonda 16, Milano','https://www.luini.it/homepage.htm'],
+ stroop:['Hans Egstorf','Spuistraat 274, Amsterdam','https://stroopwafel.com/pages/store-locations']
+}
 const LIB=[...PLACES,...FOODS]
 const ITEM=Object.fromEntries(LIB.map(x=>[x.id,x]))
 const HUB={
@@ -66,7 +102,7 @@ const HUB={
 }
 const TRAIN='https://www.trenitalia.com/en.html', BUS='https://www.flixbus.com/bus-routes/bus-rome-milan'
 const BASELEGS=[
- ['fly1','kul','doh','plane','wing',19,19,'时间待定','航班待补充','吉隆坡 — 多哈','kul','doh','出发前补上航班号、起飞时间和航站楼。',''],
+ ['fly1','kul','doh','plane','wing',19,19,'时间待定','MH160','吉隆坡 — 多哈','kul','doh','出发前补上起飞时间和航站楼。',''],
  ['fly2','doh','paris','plane','qatar2',20,20,'06:35 抵达','QR41','多哈 — 巴黎','doh','cdg','卡塔尔航空 · 抵达巴黎戴高乐机场。转机和到达航站楼请以机票为准。','https://www.qatarairways.com/en/flight-status.html'],
  ['ouigo','paris','brussels','train-front','ouigo',23,23,'时间待定','OUIGO Train Classique','巴黎北站 — 布鲁塞尔南站','nord','midi','乘坐 OUIGO 普速列车，从 Paris Gare du Nord 出发，到 Bruxelles-Midi 下车。','https://www.ouigo.com/trajets/paris-bruxelles',['sq','aa','mons']],
  ['crl','brussels','brussels','bus-front','flibco',24,24,'白天','建议接驳','布鲁塞尔南站 — 沙勒罗瓦机场','midi','crl','可乘机场大巴，预留路上、值机和安检时间。班次待选。','https://www.flibco.com/en'],
@@ -75,7 +111,7 @@ const BASELEGS=[
  ['pisa','pisa','florence','train-front','freccia',25,25,'午餐后','区间列车待选','比萨 — 佛罗伦萨','pc','smn','从 Pisa Centrale 搭火车去 Firenze S. M. Novella，具体车次和出发时间待定。',TRAIN,['emp']],
  ['italia','florence','rome','train-front','freccia',26,26,'一早','建议乘火车','佛罗伦萨 — 罗马','smn','term','出发时间和车次待选。地图暂按 Firenze S. M. Novella 至 Roma Termini 标示。',TRAIN],
  ['bus','rome','milan','bus-front','coach',29,30,'下午或晚上','夜巴待订','罗马 — 米兰','roma','milan','预计次日抵达，待确认。订票时请核对上下车点与抵达日期，再确定米兰入住时间。',BUS],
- ['linams','milan','amsterdam','plane','wing',32,32,'09:00 – 11:00','航班号待补充','米兰 — 阿姆斯特丹','lin','ams','从米兰利纳特机场飞往阿姆斯特丹史基浦机场。航司与航班号待补充。进城前先确认返程航班、行李安排和机场列车班次。','https://www.ns.nl/en/travel/destinations/taking-the-train-to-the-airport'],
+ ['linams','milan','amsterdam','plane','wing',32,32,'09:00 – 11:00','AZ120','米兰 — 阿姆斯特丹','lin','ams','从米兰利纳特机场飞往阿姆斯特丹史基浦机场。进城前先确认返程航班、行李安排和机场列车班次。','https://www.ns.nl/en/travel/destinations/taking-the-train-to-the-airport'],
  ['mf812','amsterdam','xiamen','plane','mf812',32,33,'20:00 起飞','MF812','阿姆斯特丹 — 厦门','ams','xmn','厦门航空。史基浦机场公布的班表未列出 2 月 1 日的 MF812，请先核对机票上的起飞日期与时间。暂按次日抵达厦门安排，落地时间待确认。','https://www.schiphol.nl/en/departures/MF0812/']
 ].map(([id,from,to,mode,pic,start,end,time,code,title,a,b,note,url,via=[]])=>({id,from,to,mode,pic,start,end,time,code,title,a,b,note,url,via,conflict:id==='mf812'}))
 const HOTELS=[

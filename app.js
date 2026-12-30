@@ -13,9 +13,9 @@ function ext(url,body,cl=''){return `<a class="${cl}" href="${html(url)}" target
 const KEY='roam.europe.january.v3',clone=x=>JSON.parse(JSON.stringify(x))
 const fresh=()=>clone({version:4,budget:newBudget(),year:2027,legs:BASELEGS,hotels:HOTELS,events:BASEEVENTS,hearts:[],title:'欧洲之旅'})
 let trip=fresh()
-let city='paris',day=20,slide=0,category='all',area='all',transport='legs',mapView='europe',timer
-const pages={home:'行程总览',map:'路线地图',travel:'交通指南',explore:'景点美食',budget:'旅行预算',gifts:'伴手礼',likes:'我的收藏'}
-const page=()=>Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home'
+let city='paris',day=20,slide=0,category=location.hash==='#food'?'food':'all',area='all',transport='legs',mapView='europe',timer
+const pages={home:'行程总览',map:'路线地图',travel:'交通指南',explore:'景点美食',budget:'旅行预算',gifts:'伴手礼',ideas:'伴手礼灵感',likes:'我的收藏'}
+const page=()=>location.hash==='#food'?'explore':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home'
 const leg=id=>trip.legs.find(x=>x.id===id),hotel=id=>trip.hotels.find(x=>x.city===id),evt=id=>trip.events.find(x=>x.id===id)
 const dateObj=n=>new Date(Date.UTC(trip.year,0,n||1))
 const dt=(n,short=false)=>n?(short?`${dateObj(n).getUTCMonth()+1}.${String(dateObj(n).getUTCDate()).padStart(2,'0')}`:`${dateObj(n).getUTCMonth()+1}月${dateObj(n).getUTCDate()}日`):'待定'
@@ -130,31 +130,67 @@ function home(){
 }
 function isLiked(id){return trip.hearts.includes(id)}
 function heart(id){return btn('heart:'+id,ico('heart',19),'heart '+(isLiked(id)?'filled':''),isLiked(id)?'取消收藏':'收藏')}
+let mealKind='all',lastMeal=''
+const foodRange=r=>`€${r.low}–${r.high}`
+const eatery=r=>DINING[r.id]
+function matchExplore(likes){
+ return LIB.filter(x=>(!likes||isLiked(x.id))&&(area==='all'||x.city===area)&&(category==='all'||x.type===category)
+  &&(category!=='food'||mealKind==='all'||(mealKind==='cheap'?x.high<=10:mealKind==='shop'?!!eatery(x):x.meal===mealKind)))
+}
 function gallery(data){
- return `<div class="gallery">${data.map(r=>`<article class="tile"><button data-act="item:${r.id}"><div class="frame">${pic(r.pic,r.name)}</div><div class="tile-copy"><b>${r.name}</b><span>${CITY[r.city].name} · ${r.type==='food'?'美食':'景点'}</span></div></button>${heart(r.id)}</article>`).join('')}</div>`
+ return `<div class="gallery">${data.map(r=>{
+ const food=r.type==='food'
+ return `<article class="tile"><button data-act="item:${r.id}"><div class="frame">${pic(r.pic,r.name)}${food?`<span class="dish-price">${foodRange(r)}</span>`:''}</div><div class="tile-copy"><b>${r.name}</b><span>${CITY[r.city].name} · ${food?r.zone:'景点'}</span>${food?`<small>${r.en}</small>`:''}</div></button>${heart(r.id)}</article>`}).join('')}</div>`
 }
 function recs(){
- const c=CITY[city],arr=LIB.filter(x=>x.city===city)
- return `<div class="section-heading"><h2>探索${c.name}</h2>${btn('more',ico('images',17)+'全部景点与美食','plain-link')}</div>${gallery(arr.slice(0,3).concat(arr.length>3?[arr.at(-1)]:[]))}`
+ const c=CITY[city],places=PLACES.filter(x=>x.city===city),food=FOODS.filter(x=>x.city===city)
+ return `<div class="section-heading"><h2>探索${c.name}</h2>${btn('more',ico('images',17)+'全部景点与美食','plain-link')}</div>${gallery(places.slice(0,4))}
+ ${food.length?`<div class="section-heading local-eats"><h2>在${c.name}吃什么</h2>${btn('localFood:'+city,ico('utensils',17)+'查看 '+food.length+' 道美食','plain-link')}</div>${gallery(food.slice(0,4))}`:''}`
+}
+function mealToolbar(data){
+ return `<div class="meal-tools">${tabs([['all','全部口味'],['街头','街头小吃'],['面饭','米饭面食'],['正餐','坐下来吃'],['甜点','甜点烘焙'],['cheap','€10 以内'],['shop','有推荐店铺']],mealKind,'mealKind')}
+ ${data.length?btn('randomMeal',ico('shuffle',16)+'帮我选一道','soft'):''}</div>
+ <div class="meal-note">${data.length} 道美食 · 人均估价，点开可看人民币和地图。</div>`
+}
+function explore(likes){
+ const food=category==='food'
+ const cities=food?CITIES.filter(c=>FOODS.some(x=>x.city===c.id)):CITIES
+ if(!cities.some(c=>c.id===area))area='all'
+ const data=matchExplore(likes)
+ return `<section class="shell inner"><div class="section-heading"><h1>${likes?'我的收藏':'景点与美食'}</h1><label class="select-wrap"><select id="area" aria-label="按城市筛选"><option value="all">${food?'欧洲七站':'全部城市'}</option>${cities.map(c=>`<option value="${c.id}"${area===c.id?' selected':''}>${c.name}</option>`).join('')}</select>${ico('chevron-down',17)}</label></div>
+ ${tabs([['all','全部'],['place','景点'],['food','美食']],category,'category')}
+ ${food?mealToolbar(data):''}
+ ${data.length?gallery(data):`<div class="empty">${ico(likes?'heart':'images',35)}<h3>${likes?'没有匹配的收藏':'没有匹配的内容'}</h3>${food?btn('resetMeals','查看欧洲美食','primary'):btn('exploreAll','查看全部景点与美食','primary')}</div>`}</section>`
+}
+function foodDetails(r){
+ const s=eatery(r)
+ return `<div class="meal-info"><div><b>${foodRange(r)}</b>　约 ¥${Math.round(r.low*rate('EUR'))}–${Math.round(r.high*rate('EUR'))} / 人</div>
+ ${s?`<div class="restaurant"><b>${s[0]}</b>${ext(s[2],'店铺官网 ↗')}<small>${s[1]}</small></div>`:`<div>${ico('map-pin',16)} 建议在${r.zone}搜索</div>`}
+ <small>金额为模拟估价，照片为菜品示例。${s?'出发前请核对菜单和营业时间。':'地图会列出附近的搜索结果。'}</small></div>`
+}
+function chooseMeal(){
+ const options=matchExplore(page()==='likes')
+ const pool=options.length>1?options.filter(x=>x.id!==lastMeal):options
+ if(!pool.length)return
+ lastMeal=pool[Math.floor(Math.random()*pool.length)].id
+ itemDialog(lastMeal)
+}
+function setCategory(k){
+ category=k;mealKind='all'
+ if(page()==='explore')history.replaceState(null,'',k==='food'?'#food':'#explore')
+ render()
 }
 function head(){
- $('#nav').innerHTML=['home','map','travel','explore','budget','gifts'].map(k=>`<a href="#${k}" ${page()===k?'aria-current="page"':''}>${pages[k]}</a>`).join('')
+ $('#nav').innerHTML=['home','map','travel','explore','budget','gifts'].map(k=>`<a href="#${k}" ${(page()===k||k==='gifts'&&page()==='ideas')?'aria-current="page"':''}>${pages[k]}</a>`).join('')
  $('#headtools').innerHTML=syncButton()+btn('likes',ico('heart',20,page()==='likes'?'active-heart':'')+`<span>我的收藏</span>${trip.hearts.length?`<em>${trip.hearts.length}</em>`:''}`,'likes','我的收藏')+btn('editor',ico('pencil-line',18)+'编辑行程','primary')
 }
 function tabs(list,cur,action){return `<div class="tabs">${list.map(([key,label])=>btn(action+':'+key,label,key===cur?'active':'')).join('')}</div>`}
-function explore(likes){
- const src=likes?LIB.filter(x=>isLiked(x.id)):LIB
- const data=src.filter(x=>(area==='all'||x.city===area)&&(category==='all'||x.type===category))
- return `<section class="shell inner"><div class="section-heading"><h1>${likes?'我的收藏':'景点与美食'}</h1><label class="select-wrap"><select id="area" aria-label="按城市筛选"><option value="all">全部城市</option>${CITIES.map(c=>`<option value="${c.id}"${area===c.id?' selected':''}>${c.name}</option>`).join('')}</select>${ico('chevron-down',17)}</label></div>
- ${tabs([['all','全部'],['place','景点'],['food','美食']],category,'category')}
- ${data.length?gallery(data):`<div class="empty">${ico(likes?'heart':'images',35)}<h3>${likes?'这里还没有收藏':'没有匹配的内容'}</h3>${btn('exploreAll','查看全部景点与美食','primary')}</div>`}</section>`
-}
 function itemDialog(id){
  const r=ITEM[id],c=CITY[r.city],included=trip.events.find(e=>e.ref===id)
- let url=gmap(r.p||r.en+' near '+c.en)
- let idx=LIB.findIndex(x=>x.id===id)
- let modal=dialog(c.name+' · '+(r.type==='place'?'景点':'美食'),`<div class="item-img">${pic(id,r.name)}${heart(id)}${btn('previous:'+id,ico('chevron-left',22),'glass previous','上一张')}${btn('next:'+id,ico('chevron-right',22),'glass next','下一张')}</div><div class="item-info"><h2>${r.name}</h2><small>${r.en}</small><p>${r.desc}</p>
- <div class="buttons">${btn(included?'viewday:'+included.id:'include:'+id,(included?ico('calendar-check')+dt(included.date)+' 查看行程':ico('plus')+'加入行程'),'primary')}${r.p?btn('showplace:'+id,ico('map')+'地图定位','soft'):''}${ext(url,ico('navigation')+(r.p?'打开导航':'找附近餐厅'),'soft')}</div>${creditLine(id)}</div>`,'item-dialog')
+ const shop=eatery(r)
+ let url=gmap(r.p||(shop?shop[0]+' '+shop[1]:r.en+' near '+r.near+', '+c.en))
+ let modal=dialog(c.name+' · '+(r.type==='place'?'景点':'美食'),`<div class="item-img">${pic(id,r.name)}${heart(id)}${btn('previous:'+id,ico('chevron-left',22),'glass previous','上一张')}${btn('next:'+id,ico('chevron-right',22),'glass next','下一张')}</div><div class="item-info"><h2>${r.name}</h2><small>${r.en}</small><p>${r.desc}</p>${r.type==='food'?foodDetails(r):''}
+ <div class="buttons">${btn(included?'viewday:'+included.id:'include:'+id,(included?ico('calendar-check')+dt(included.date)+' 查看行程':ico('plus')+'加入行程'),'primary')}${r.p?btn('showplace:'+id,ico('map')+'地图定位','soft'):''}${ext(url,ico('navigation')+(r.p?'打开导航':shop?'在地图看店铺':'搜索附近餐厅'),'soft')}</div>${creditLine(id)}</div>`,'item-dialog')
  modal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')$('.'+(e.key==='ArrowLeft'?'previous':'next'),modal).click()})
 }
 function revealActive(){
@@ -169,7 +205,7 @@ function render(){
  destroyMaps()
  head()
  const k=page()
- $('#main').innerHTML=k==='home'?home():k==='map'?mapPage():k==='travel'?travelPage():k==='budget'?budgetPage():k==='gifts'?giftPage():explore(k==='likes')
+ $('#main').innerHTML=k==='home'?home():k==='map'?mapPage():k==='travel'?travelPage():k==='budget'?budgetPage():k==='gifts'?giftPage():k==='ideas'?ideaPage():explore(k==='likes')
  if(k==='home')miniMap()
  if(k==='map')fullMap()
  revealActive()
@@ -212,6 +248,6 @@ function credits(){
  <p>互动底图及地理数据 © ${ext('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')}，使用 ${ext('https://leafletjs.com/','Leaflet')}，步行线路来自 ${ext('https://routing.openstreetmap.de/about.html','FOSSGIS OSRM')}。地铁图为便于查阅的预览，请以运营方最新信息为准。</p>
  ${METRO.map(t=>`<p>${t.name} · ${ext(t.url,t.operator)}　${ext(t.pdf,'线路图')}${t.previewSource?'　'+ext(t.previewSource,t.credit||'预览来源'):''}${t.license?'　'+ext(t.licenseUrl,t.license):''}</p>`).join('')}
  <p>${ext('https://all.accor.com/hotel/2597/index.en.shtml','巴黎酒店 · Accor')}　${ext('https://www.ouigo.com/trajets/paris-bruxelles','OUIGO')}　${ext('https://www.trenitalia.com/en/connections/pisa-airport.html','比萨机场换乘')}</p>
- <h3>旅行影像</h3><p>巴黎全景封面由 AI 生成。其余照片来自 Wikimedia Commons，经缩放、压缩和页面裁切展示。点击作者查看原图，授权条款逐图列出。国旗来自 ${ext('https://flagcdn.com','FlagCDN')}，图标使用 ${ext('https://lucide.dev','Lucide')}，手写字体为 Caveat。</p>
+ <h3>旅行影像</h3><p>巴黎全景封面和伴手礼示意图由 AI 生成。其余照片来自 Wikimedia Commons，经缩放、压缩和页面裁切展示。点击作者查看原图，授权条款逐图列出。国旗来自 ${ext('https://flagcdn.com','FlagCDN')}，图标使用 ${ext('https://lucide.dev','Lucide')}，手写字体为 Caveat。</p>
  ${Object.keys(CREDITS).map(id=>`<div class="credit-row">${pic(id)}${creditLine(id)}</div>`).join('')}</div>`)
 }
