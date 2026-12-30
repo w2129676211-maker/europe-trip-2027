@@ -6,6 +6,8 @@
 
 ## 使用说明
 
+[伴手礼清单](https://w2129676211-maker.github.io/europe-trip-2027/#gifts) 按欧洲七站列出礼物。收礼人、数量、购买地点、总价和购买状态都保存在对应的预算记录中。收礼人请只填昵称。
+
 - 预算含五笔已支出和按学生旅行标准估算的模拟数据。可按日期、分类或状态筛选。点开费用即可改价、取消模拟标记或记录实际支出。
 
 - 任何持有网站链接的人都能查看和修改行程、住宿、打卡和预算。只使用昵称，勿写入证件、订单号、联系方式等敏感信息。
@@ -32,4 +34,4 @@ npm run start
 
 2027 年 2 月 1 日晚间的 MF812 按旅行计划保留，请以机票为准。[史基浦机场航班查询](https://www.schiphol.nl/en/departures/MF0812/) · [OUIGO 官方车站](https://www.ouigo.com/trajets/paris-bruxelles) · [欧洲央行参考汇率](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)
 
-巴黎封面为 AI 生成插图。景点、美食和交通照片来自 Wikimedia Commons。地图使用 Leaflet 和 OpenStreetMap，实线为预先计算的步行参考，虚线为示意。航班机型和交通工具照片仅作示意。交通运营方发布的线路图供行前查阅，更新以运营方网站为准。
+巴黎封面和伴手礼商品示意图使用 AI 生成。景点、美食和交通照片来自 Wikimedia Commons。地图使用 Leaflet 和 OpenStreetMap，实线为预先计算的步行参考，虚线为示意。航班机型和交通工具照片仅作示意。交通运营方发布的线路图供行前查阅，更新以运营方网站为准。

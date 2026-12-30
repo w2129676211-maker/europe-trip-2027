@@ -21,12 +21,18 @@ const hotel = z.object({
 const currency = z.enum(["CNY","EUR","MYR","QAR","USD"])
 const amount = z.number().finite().nonnegative().max(99999999)
 const person = z.object({id,name:z.string().trim().min(1).max(24),cap:amount.nullable(),currency})
+const gift=z.object({
+ city:z.enum(["paris","brussels","pisa","florence","rome","milan","amsterdam"]),
+ qty:z.number().int().min(1).max(999),art:z.number().int().min(-1).max(11),
+ recipient:z.string().max(100),shop:z.string().max(180),restoreSim:z.boolean().optional()
+})
 const expense = z.object({id,title,note,day:date,amount,currency,local:currency,paid:z.boolean(),scope:id,
- simulated:z.boolean().optional(),bucket:z.enum(["gift","metro"]).optional(),
+ gift:gift.optional(),simulated:z.boolean().optional(),bucket:z.enum(["gift","metro"]).optional(),
  category:z.enum(["air","rail","stay","food","sight","other"])})
 const rate = z.number().finite().min(0.0001).max(9999)
 const unique=(arr:Array<{id:string}>)=>new Set(arr.map(x=>x.id)).size===arr.length
 const budget=z.object({
+ giftLimit:amount.optional(),
  people:z.array(person).min(1).max(50).refine(unique),expenses:z.array(expense).max(500).refine(unique),
  rates:z.object({CNY:z.literal(1),EUR:rate,MYR:rate,QAR:rate,USD:rate})
 }).refine(b=>b.expenses.every(e=>["each","split"].includes(e.scope)||b.people.some(p=>p.id===e.scope)))
