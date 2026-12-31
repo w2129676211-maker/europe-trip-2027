@@ -112,9 +112,24 @@ document.addEventListener('touchend',e=>{
  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)navigateSlide(dx<0?'next':'prev')
  start=null
 },{passive:true})
+function linkedDay(){
+ const match=location.hash.match(/^#(stay|day)-([a-z]+)(?:-(\d{1,3}))?$/)
+ if(!match||!Object.hasOwn(CITY,match[2]))return ''
+ const [,kind,id,n]=match
+ choose(id,+n||hotel(id)?.start||dates(id)[0])
+ const i=slides.findIndex(s=>s[0]===id)
+ if(i>=0)slide=i
+ return kind==='stay'?'.stay-row':'#plan'
+}
+function showLinkedDay(selector){
+ if(selector)requestAnimationFrame(()=>$(selector)?.scrollIntoView({block:'start'}))
+}
 window.addEventListener('hashchange',()=>{
  closeAll()
  if(page()==='explore'){placeKind=placeHash()||'all';category=placeHash()?'place':location.hash==='#walks'?'walk':location.hash==='#food'?'food':'all';mealKind='all';if(category==='walk'||category==='place')area='all'}
- render();window.scrollTo(0,0)
+ const dest=linkedDay()
+ render();window.scrollTo(0,0);showLinkedDay(dest)
 })
+const initialDayTarget=linkedDay()
 initShared()
+showLinkedDay(initialDayTarget)

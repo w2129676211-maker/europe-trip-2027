@@ -45,9 +45,14 @@ function cityPoints(id=city,n=day){
   out.unshift({p:hub('pc'),name:'比萨中央车站',id:'pcstart'})
   out.push({p:hub('pc'),name:'比萨中央车站',id:'pcend'})
  }
+ for(const l of local.filter(l=>l.id==='bus')){
+  const first=l.to===id,k=first?l.b:l.a
+  const stop={p:hub(k),id:'bus',name:HUB[k][0],transit:true,coach:true}
+  if(first)out.unshift(stop);else out.push(stop)
+ }
  if(!out.length){
   let stops=new Set()
-  for(let l of local){if(id===l.from&&l.a!=='roma')stops.add(l.a);if(id===l.to&&l.b!=='milan')stops.add(l.b)}
+  for(let l of local){if(id===l.from)stops.add(l.a);if(id===l.to)stops.add(l.b)}
   for(let key of stops)out.push({p:hub(key),id:key,name:HUB[key][0],transit:true})
  }
  if(!out.length&&id==='milan')for(let r of PLACES.filter(x=>x.city===id&&!x.extra))out.push({...r,ref:r.id,optional:true})
@@ -67,14 +72,21 @@ function cityMap(m,id=city,n=day,all=false){
   let coincident=pts.map((v,j)=>v.p.join()===x.p.join()?j+1:0).filter(Boolean)
   if(i+1!==coincident.at(-1))return
   let info=(x.ref?btn('item:'+x.ref,pic(x.ref,x.name),'pp-pic'):'')+pointPopup(x.p)
+  if(x.coach)info=btn('leg:bus','夜巴详情','plain-link')+info
   if(x.hotel)info=btn('hotel:'+id,'住宿详情','plain-link')+info
-  if(i>0)info+=ext(dirs(pts[i-1].p,x.p,x.transit?'transit':'walking'),ico('route',15)+'从上一站出发','plain-link')
+  if(i>0)info+=ext(dirs(pts[i-1].p,x.p,x.transit||pts[i-1].coach?'transit':'walking'),ico('route',15)+'从上一站出发','plain-link')
   pin(m,x.p,x.id,x.name,info,x.hotel?ico('bed-double',17):x.transit?ico('navigation',16):coincident.join('·'),x.hotel?'hotel-pin':'',pts.length===1||x.hotel&&all)
   for(let idx of coincident)m.points[pts[idx-1].id]=m.points[x.id]
  })
  if(all)for(let r of PLACES.filter(x=>x.city===id&&!pts.some(v=>v.ref===x.id)))pin(m,r.p,r.id,r.name,btn('item:'+r.id,pic(r.id,r.name),'pp-pic')+pointPopup(r.p),ico('camera',15),'extra')
  if(focal&&m.points[focal]){focusOn(m,focal);focal=null}
- else fit(m,pts.map(x=>x.p),pts[0].transit?13:15,all?72:52)
+ else{
+  const bounds=pts.map(x=>x.p)
+  if(h?.p&&id==='brussels'&&!pts.some(x=>x.hotel))bounds.push(h.p)
+  const fitCity=()=>fit(m,bounds,pts[0].transit?13:15,all?72:52)
+  fitCity()
+  m.on('resize',fitCity)
+ }
  let info=(pts[0].optional?'推荐散步 · ':'')+(distance?`步行约 ${(distance/1000).toFixed(1)} km`:'')+(hasDash?(distance?' · ':'')+'虚线为示意':'')
  if($('#walking'))$('#walking').innerHTML=ico(distance?'footprints':'map-pin',17)+(info||CITY[id].name+' · '+(n?dt(n):'城市地图'))
 }
@@ -138,7 +150,7 @@ function mapPage(){
  <div class="map-main"><div id="bigmap" class="map"></div>
  <div class="map-tools">${btn('recenter',ico('scan',20),'map-button','重置视野')}</div>
  <div class="map-caption">${c?'<span id="walking"></span>':`<div class="legend"><span>飞机</span><span>列车</span><span>巴士</span></div>`}
- ${l?btn('leg:'+l.id,'交通详情','plain-link'):c?btn('backCity','查看当日行程','plain-link'):''}</div><p class="hint">${c?'实线为按街道规划的步行参考路线，虚线只连接地点。':'虚线连接行程站点，不代表实际运行轨迹。车站待定时以市中心代替。'}</p></div></div></section>`
+ ${l?btn('leg:'+l.id,'交通详情','plain-link'):c?btn('backCity','查看当日行程','plain-link'):''}</div><p class="hint">${c?'实线为按街道规划的步行参考路线，虚线只连接地点。':'虚线连接行程站点，不代表实际运行轨迹。'}</p></div></div></section>`
 }
 function fullMap(){
  const active=$('.map-switch .active')

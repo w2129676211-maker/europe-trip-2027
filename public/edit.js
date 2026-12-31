@@ -67,7 +67,7 @@ function editLeg(id){
  dialog('编辑交通',`<form data-type="leg" data-id="${id}" class="form pad">
  <div class="leg-preview">${pic(l.pic,l.code)}<b>${html(l.title)}</b></div>
  <div class="pair">${dateInput('start','出发日期',l.start)}${dateInput('end','抵达日期',l.end,id!=='bus')}</div>
- ${field('time','当地时间',l.time,'text','required maxlength="45" placeholder="起飞、抵达时间或时段"')}${field('code','班次 / 交通安排',l.code,'text','required maxlength="65"')}
+ ${field('time',id==='bus'?'当地时间（出发 – 到达）':'当地时间',l.time,'text','required maxlength="45" placeholder="起飞、抵达时间或时段"')}${field('code','班次 / 交通安排',l.code,'text','required maxlength="65"')}
  <label>交通方式${selectField('mode',[['plane','飞机'],['train-front','火车'],['bus-front','巴士']],l.mode)}</label>
  ${id==='mf812'?`<label class="check"><input name="conflict" type="checkbox" ${l.conflict?'checked':''}>保留「请核对 MF812 机票」提醒</label>`:''}
  ${memo(l.note)}${submitRow()}</form>`)

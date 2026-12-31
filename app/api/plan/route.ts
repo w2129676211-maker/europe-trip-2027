@@ -26,7 +26,7 @@ const gift=z.object({
  qty:z.number().int().min(1).max(999),art:z.number().int().min(-1).max(29),
  recipient:z.string().max(100),shop:z.string().max(180),restoreSim:z.boolean().optional()
 })
-const expense = z.object({id,title,note,day:date,amount,currency,local:currency,paid:z.boolean(),scope:id,
+const expense = z.object({id,title,note,day:date,amount,currency,local:currency,paid:z.boolean(),scope:id,splitBy:z.number().int().min(1).max(50).optional(),
  gift:gift.optional(),simulated:z.boolean().optional(),bucket:z.enum(["gift","metro"]).optional(),
  category:z.enum(["air","rail","stay","food","sight","other"])})
 const rate = z.number().finite().min(0.0001).max(9999)
