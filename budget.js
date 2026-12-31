@@ -117,8 +117,8 @@ function estimateGuide(){
  ['米兰交通','https://www.atm.it/it/AtmNews/AtmInforma/Pagine/M4informazionisulserviziopasseggeribis.aspx']
  ]
  return `<details class="estimate-guide"><summary>学生旅行预算怎么算？</summary>
- <p>初始账本沿用五笔已支出。其余模拟数据按每人计算，计入待支出。点开明细可修改，取消勾选后仍为待支出，改为已支出会自动去掉标记。</p>
- <p>巴黎三晚房费合计每人 ¥150，城市税单列。其余八晚按合住或青旅床位估算，含税约 €32–40 一晚。1 月 29 日坐夜巴，不订房。</p>
+ <p>带「模拟数据」的费用计入待支出。多人订单可按固定人数平摊，原币栏保留整单金额，个人账本按分摊额统计。点开明细可修改，取消勾选后仍为待支出，改为已支出会自动去掉标记。</p>
+ <p>巴黎三晚房费合计每人 ¥150，城市税单列。已订酒店按订单登记，未订的按合住或青旅床位估算。1 月 29 日坐夜巴，不订房。</p>
  <p>早餐选面包和咖啡，午餐以简餐为主，晚餐留出当地小馆的预算。市内步行搭配公共交通。铁塔按 12–24 岁楼梯票计，其他景点未假定学生免票。标为零元的项目按免费区域或外观安排。</p>
  <p>含可选的梵蒂冈博物馆、额外行李、纪念品和 €45 机动金，不含签证费及大额购物。用到机动金时记得调减余额，避免重复计费。住宿和交通按购买或入住日记账。</p>
  <p>部分票价参考下列官网，2027 年出行日期、余票和折扣资格会影响实付价格。汇总使用未舍入的换算金额，分项四舍五入后可能相差几分钱。可点「汇率」调整。</p>
@@ -140,7 +140,7 @@ const person=(id=member)=>members().find(p=>p.id===id)
 const rate=cur=>trip.budget.rates[cur]
 const money=(v,c='CNY')=>({CNY:'¥',EUR:'€',MYR:'RM ',QAR:'QR ',USD:'US$'}[c]+(Math.round((v+Number.EPSILON)*100)/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}))
 const breakdown=(v,c='EUR')=>`<strong>${money(v)}</strong><small>≈ ${money(v/rate(c),c)}</small>`
-const cost=e=>e.amount*rate(e.currency)*(e.scope==='each'&&member==='all'?members().length:e.scope==='split'&&member!=='all'?1/members().length:1)
+const cost=e=>e.amount*rate(e.currency)*(e.scope==='each'&&member==='all'?members().length:e.scope==='split'&&member!=='all'?1/(e.splitBy||members().length):1)
 const forMember=()=>trip.budget.expenses.filter(e=>member==='all'||e.scope==='each'||e.scope==='split'||e.scope===member)
 const total=values=>values.reduce((t,v)=>t+v,0)
 const costSum=rows=>total(rows.map(cost))
@@ -187,7 +187,7 @@ function budgetPage(){
  <div class="ledger">${visible.map(e=>{
   const [label,ic,color]=GROUPS[expenseGroup(e)],value=cost(e),local=e.local==='CNY'?'EUR':e.local
   return `<button data-act="expense:${e.id}" class="bill"><span class="bill-symbol ${e.gift?'gift-thumb':''}" style="background:${color}17;color:${color}">${e.gift?giftArt(e.gift.art):ico(ic,22)}</span>
-  <span class="bill-name"><b>${html(e.title)}</b><small>${e.simulated?'<em>模拟数据</em>':''}${dt(e.day)} · ${label} · ${html(scopeTitle(e.scope))} · ${e.paid?'已支出':'待支出'}</small></span>
+  <span class="bill-name"><b>${html(e.title)}</b><small>${e.simulated?'<em>模拟数据</em>':''}${dt(e.day)} · ${label} · ${html(e.scope==='split'&&e.splitBy?e.splitBy+' 人平摊':scopeTitle(e.scope))} · ${e.paid?'已支出':'待支出'}</small></span>
   <span class="bill-original"><small>${e.paid?'实付原币':'计划原币'} · ${e.currency}</small>${money(e.amount,e.currency)}</span>
   <span class="bill-estimate">${breakdown(value,local)}</span>${ico('pencil',16)}</button>`
  }).join('')||`<div class="notice">暂无${budgetFilter==='plan'?'待支出':'匹配的'}记录。</div>`}</div>
@@ -212,11 +212,14 @@ function editExpense(id){
  <div class="pair">${moneySelect('category','分类',Object.entries(GROUPS).map(([k,g])=>[k,g[0]]),expenseGroup(e))}${currencySelect('local','当地币种',e.local)}</div>
  <div class="pair">${dateInput('day','费用日期',e.day)}${moneySelect('paid','状态',[['yes','已支出'],['no','待支出']],e.paid?'yes':'no')}</div>
  <div class="sim-check"><label class="check"><input name="simulated" type="checkbox" ${e.simulated?'checked':''}>模拟数据</label><small>取消勾选后保留当前状态。选择「已支出」会自动取消标记。</small></div>
- ${moneySelect('scope','费用归属',[['each','每人按此金额计算'],['split','所有人平摊总额'],...members().map(p=>[p.id,p.name+' · 个人'])],e.scope)}
+ ${moneySelect('scope','费用归属',[['each','每人按此金额计算'],['split','所有成员平摊总额'],['fixed','按指定人数平摊总额'],...members().map(p=>[p.id,p.name+' · 个人'])],e.scope==='split'&&e.splitBy?'fixed':e.scope)}
+ ${field('splitBy','分摊人数（不受账本成员数影响）',e.splitBy||members().length,'number','min="1" max="50" step="1" required')}
  <div class="conversion"></div>${memo(e.note)}`,!!id)
  function update(){
-  let v=Object.fromEntries(new FormData(f)),n=Number(v.amount)*rate(v.currency)/(v.scope==='split'?members().length:1)
-  $('.conversion',f).textContent=(v.scope==='split'?'每人分摊':'单人估值')+'　'+money(n)+' ≈ '+money(n/rate(v.local),v.local)+(v.local==='EUR'?'':' ≈ '+money(n/rate('EUR'),'EUR'))
+  let fixed=f.elements.scope.value==='fixed',count=f.elements.splitBy
+  count.disabled=!fixed;count.closest('label').style.display=fixed?'':'none'
+  let v=Object.fromEntries(new FormData(f)),n=Number(v.amount)*rate(v.currency)/(fixed?Math.max(1,+v.splitBy||1):v.scope==='split'?members().length:1)
+  $('.conversion',f).textContent=(fixed||v.scope==='split'?'每人分摊':'单人估值')+'　'+money(n)+' ≈ '+money(n/rate(v.local),v.local)+(v.local==='EUR'?'':' ≈ '+money(n/rate('EUR'),'EUR'))
  }
  f.elements.paid.onchange=()=>{if(f.elements.paid.value==='yes')f.elements.simulated.checked=false}
  f.elements.simulated.onchange=()=>{if(f.elements.simulated.checked)f.elements.paid.value='no'}
@@ -282,7 +285,7 @@ document.addEventListener('submit',e=>{
  }else if(k==='expense'){
   if(!v.title.trim())return toast('请填写费用名称')
   if(!id&&b.expenses.length>=500)return toast('账本最多容纳 500 项')
-  let x={id:id||'e'+Date.now(),title:v.title.trim(),amount:Number(v.amount),currency:v.currency,local:v.local,day:toDay(v.day),category:v.category==='gift'?'other':v.category==='metro'?'rail':v.category,bucket:['metro','gift'].includes(v.category)?v.category:undefined,simulated:!!v.simulated&&v.paid!=='yes',scope:v.scope,note:v.note.trim(),paid:v.paid==='yes'}
+  let x={id:id||'e'+Date.now(),title:v.title.trim(),amount:Number(v.amount),currency:v.currency,local:v.local,day:toDay(v.day),category:v.category==='gift'?'other':v.category==='metro'?'rail':v.category,bucket:['metro','gift'].includes(v.category)?v.category:undefined,simulated:!!v.simulated&&v.paid!=='yes',scope:v.scope==='fixed'?'split':v.scope,splitBy:v.scope==='fixed'?Number(v.splitBy):undefined,note:v.note.trim(),paid:v.paid==='yes'}
   if(id)Object.assign(b.expenses.find(z=>z.id===id),x);else b.expenses.push(x)
   if(!['each','split'].includes(x.scope))member=x.scope
   if(!id)budgetFilter=billDay=billGroup='all'

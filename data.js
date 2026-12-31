@@ -93,7 +93,7 @@ const HUB={
  nord:['巴黎北站 Gare du Nord',48.88093,2.35532],midi:['布鲁塞尔南站 Bruxelles-Midi',50.83563,4.33654],
  crl:['沙勒罗瓦机场 CRL',50.45921,4.45375],psa:['比萨机场 PSA',43.69814,10.39964],pc:['比萨中央车站',43.70892,10.3986],
  smn:['佛罗伦萨新圣母车站',43.77664,11.24799],term:['罗马特米尼站',41.90093,12.50215],
- roma:['罗马 · 车站待定',41.8951,12.481],milan:['米兰 · 车站待定',45.4641,9.1908],
+ roma:['罗马蒂布尔蒂纳汽车站 · Roma Tiburtina',41.909362,12.528317],milan:['米兰兰普尼亚诺汽车站 · Milano Lampugnano',45.489719,9.127528],
  lin:['米兰利纳特机场 LIN',45.46134,9.27949],ams:['阿姆斯特丹史基浦机场 AMS',52.30916,4.76221],xmn:['厦门机场 XMN',24.54417,118.12778],
  sq:['Saint-Quentin',49.839,3.297],aa:['Aulnoye-Aymeries',50.197,3.844],mons:['Mons',50.454,3.94],emp:['Empoli',43.7156,10.9465]
 }
@@ -107,13 +107,13 @@ const BASELEGS=[
  ['mover','pisa','pisa','train-front','pisamover',24,24,'落地后','PisaMover 接驳','比萨机场 — 比萨中央车站','psa','pc','取完行李后乘 PisaMover 到 Pisa Centrale，班次待查。当晚住比萨。','https://www.trenitalia.com/en/connections/pisa-airport.html'],
  ['pisa','pisa','florence','train-front','freccia',25,25,'午餐后','区间列车待选','比萨 — 佛罗伦萨','pc','smn','从 Pisa Centrale 搭火车去 Firenze S. M. Novella，具体车次和出发时间待定。',TRAIN,['emp']],
  ['italia','florence','rome','train-front','freccia',26,26,'一早','建议乘火车','佛罗伦萨 — 罗马','smn','term','出发时间和车次待选。地图暂按 Firenze S. M. Novella 至 Roma Termini 标示。',TRAIN],
- ['bus','rome','milan','bus-front','coach',29,30,'下午或晚上','夜巴待订','罗马 — 米兰','roma','milan','预计次日抵达，待确认。订票时请核对上下车点与抵达日期，再确定米兰入住时间。',BUS],
+ ['bus','rome','milan','bus-front','coach',29,30,'22:45 – 06:55','FlixBus · 购票中','罗马 — 米兰','roma','milan','直达夜巴，车程 8 小时 10 分钟。请在出发前核对电子票和车站大屏上的站台号。',BUS],
  ['linams','milan','amsterdam','plane','wing',32,32,'09:00 – 11:00','AZ120','米兰 — 阿姆斯特丹','lin','ams','从米兰利纳特机场飞往阿姆斯特丹史基浦机场。进城前先确认返程航班、行李安排和机场列车班次。','https://www.ns.nl/en/travel/destinations/taking-the-train-to-the-airport'],
  ['mf812','amsterdam','xiamen','plane','mf812',32,33,'20:00 起飞','MF812','阿姆斯特丹 — 厦门','ams','xmn','厦门航空。史基浦机场公布的班表未列出 2 月 1 日的 MF812，请先核对机票上的起飞日期与时间。暂按次日抵达厦门安排，落地时间待确认。','https://www.schiphol.nl/en/departures/MF0812/']
 ].map(([id,from,to,mode,pic,start,end,time,code,title,a,b,note,url,via=[]])=>({id,from,to,mode,pic,start,end,time,code,title,a,b,note,url,via,conflict:id==='mf812'}))
 const HOTELS=[
  ['paris',20,23,'ibis budget Paris Porte de Montmartre','45 Rue du Docteur Babinski, 75018 Paris','已安排','按酒店简称匹配，请与订单核对。',[48.901021,2.334104]],
- ['brussels',23,24],['pisa',24,25],['florence',25,26],['rome',26,29],['milan',30,32,'','','待预订','暂按夜巴次日抵达安排，入住日期视车票调整。']
+ ['brussels',23,24],['pisa',24,25],['florence',25,26],['rome',26,29],['milan',30,32,'','','待预订','清晨抵达，预订时可询问能否提前寄存行李。']
 ].map(([city,start,end,name='',address='',status='待预订',note='',p=null])=>({city,start,end,name,address,status,note,p}))
 const BASEEVENTS=[
  [20,'上午','paris','酒店寄存行李','先联络前台确认寄存服务和入住时间。',null,'hotel'],
@@ -133,7 +133,7 @@ const BASEEVENTS=[
  [27,'10:30','rome','万神殿','在老城小巷里散步。','pantheon'],
  [27,'13:00','rome','纳沃纳广场','在喷泉旁休息，附近找间餐厅。','navona'],
  [28,'上午','rome','圣彼得广场','为入堂安检多留一些时间。','vatican'],
- [29,'上午','rome','自由活动','打包行李，确认去米兰的车站和发车时间。',null,'other'],
+ [29,'上午','rome','自由活动','退房后安排好行李寄存，晚上前往 Roma Tiburtina 汽车站。',null,'other'],
  [25,'上午','pisa','比萨斜塔与奇迹广场','在斜塔旁散步，附近吃过午餐后回车站。','pisa'],
  [30,'下午','milan','米兰大教堂','放好行李，休息后再去教堂广场。','milan'],
  [30,'傍晚','milan','埃马努埃莱二世长廊','穿过玻璃穹顶下的拱廊，在附近吃晚餐。','galleria'],

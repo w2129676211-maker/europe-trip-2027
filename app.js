@@ -82,8 +82,19 @@ function routeStrip(){
  ${l?btn('leg:'+l.id,ico(l.mode,17),'connector '+l.mode,`${l.title} · ${l.code}`):''}</div>`
  }).join('')}</div></section>`
 }
+function busTimes(l){
+ if(l.id!=='bus'||!l.end)return null
+ const times=l.time.match(/(?:[01]?\d|2[0-3]):[0-5]\d/g)
+ if(times?.length!==2)return null
+ const [start,end]=times,mins=t=>+t.split(':')[0]*60+ +t.split(':')[1]
+ const span=(l.end-l.start)*1440+mins(end)-mins(start)
+ const duration=span>0?Math.floor(span/60)+' 小时'+(span%60?' '+span%60+' 分钟':''):''
+ return {start,end,duration,label:dt(l.start)+' '+start+' → '+dt(l.end)+' '+end}
+}
 function stayRow(h){
- return `<div class="stay-row">${ico('bed-double',22)}<div><strong>${html(h.name||CITY[h.city].name+'住宿')}</strong><div>${range(h.start,h.end)} ${h.end&&h.start?' · '+(h.end-h.start)+' 晚':''} <span class="${h.status==='待预订'?'pending':''}">${html(h.status)}</span></div></div>${btn('hotel:'+h.city,ico('pencil',17),'round','编辑住宿')}</div>`
+ return `<div class="stay-row">${ico('bed-double',22)}<div><strong>${html(h.name||CITY[h.city].name+'住宿')}</strong><div>${range(h.start,h.end)} ${h.end&&h.start?' · '+(h.end-h.start)+' 晚':''} <span class="${h.status==='待预订'?'pending':''}">${html(h.status)}</span></div>
+ ${h.name&&h.address?`<div class="stay-address">${ext(gmap(h.p||h.address),ico('navigation',14)+html(h.address),'plain-link')}</div>`:''}
+ ${h.name&&h.note?`<div class="stay-note">${html(h.note)}</div>`:''}</div>${btn('hotel:'+h.city,ico('pencil',17),'round','编辑住宿')}</div>`
 }
 function dayNav(d){
  return `<div class="days">${d.map(n=>btn('day:'+n,`<b>${dt(n)}</b> ${week(n)}`,n===day?'on':'')).join('')}</div>`
@@ -103,11 +114,12 @@ function timeline(x,idx){
  let ride=!!x.mode, h=x.kind==='hotel'?hotel(x.city):null,r=ITEM[x.ref],pos=ride?null:eventPosition(x)
  let photoId=x.pic||r?.pic||(h?.name==='ibis budget Paris Porte de Montmartre'?'ibis':'')
  const arrival=ride&&x.to===city&&x.start!==x.end&&x.end===day
- let title=arrival?(x.id==='mf812'?'预计抵达厦门':'预计抵达'+CITY[x.to].name):x.title,act=ride?'leg:'+x.id:r?'item:'+x.ref:h?'hotel:'+x.city:'event:'+x.id
- let note=ride?`${x.code}${x.mode==='plane'?'  ·  '+(x.id==='fly2'?'卡塔尔航空':x.id==='fly3'?'瑞安航空':x.id==='mf812'?'厦门航空':'国际航班'):''}`:h?.name||x.note
- return `<article class="event${x.done?' done':''}"><div class="time"><span>${html(arrival?'抵达待核':x.time||'待定').replace(' 抵达','<br>抵达')}</span><div class="pin-ico ${ride?'ride':''}">${ico(x.mode||(h?'bed-double':x.kind==='food'?'utensils':x.kind==='other'?'notebook-pen':'map-pin'),17)}</div></div>
+ let coach=ride&&busTimes(x)
+ let title=coach?(arrival?'抵达米兰 · Lampugnano':'罗马 Tiburtina → 米兰'):arrival?(x.id==='mf812'?'预计抵达厦门':'预计抵达'+CITY[x.to].name):x.title,act=ride?'leg:'+x.id:r?'item:'+x.ref:h?'hotel:'+x.city:'event:'+x.id
+ let note=coach?x.code+(arrival?' · 夜巴到站':' · '+dt(x.end)+' '+coach.end+' 到达'):ride?`${x.code}${x.mode==='plane'?'  ·  '+(x.id==='fly2'?'卡塔尔航空':x.id==='fly3'?'瑞安航空':x.id==='mf812'?'厦门航空':'国际航班'):''}`:h?.name||x.note
+ return `<article class="event${x.done?' done':''}"><div class="time"><span>${html(coach?(arrival?coach.end:coach.start):arrival?'抵达待核':x.time||'待定').replace(' 抵达','<br>抵达')}</span><div class="pin-ico ${ride?'ride':''}">${ico(x.mode||(h?'bed-double':x.kind==='food'?'utensils':x.kind==='other'?'notebook-pen':'map-pin'),17)}</div></div>
  <div class="event-box"><button class="event-info" data-act="${act}">${photoId?pic(photoId,title):''}<div><strong>${html(title)}</strong><p>${html(note)}</p>${!ride&&x.suggested?'<small>推荐安排</small>':''}${x.conflict?'<small class="warning">待核对机票</small>':''}</div></button>
- <div class="event-actions">${pos?btn('locate:'+x.id,ico('locate-fixed',17),'round','地图定位'):''}${!ride?btn('complete:'+x.id,ico(x.done?'circle-check':'circle',18),'round',x.done?'取消打卡':'打卡'):''}${btn((ride?'changeleg:':'event:')+x.id,ico('pencil',16),'round','修改安排')}</div></div></article>`
+ <div class="event-actions">${coach?btn('locate:bus',ico('locate-fixed',17),'round','车站定位'):pos?btn('locate:'+x.id,ico('locate-fixed',17),'round','地图定位'):''}${!ride?btn('complete:'+x.id,ico(x.done?'circle-check':'circle',18),'round',x.done?'取消打卡':'打卡'):''}${btn((ride?'changeleg:':'event:')+x.id,ico('pencil',16),'round','修改安排')}</div></div></article>`
 }
 function detail(){
  let c=CITY[city],d=dates(city),h=hotel(city),metro=METRO.find(x=>x.id===city)
@@ -219,13 +231,16 @@ function travelPage(){
  return `<section class="shell inner"><div class="section-heading"><h1>交通指南</h1>${btn('allmap',ico('map')+'路线地图','soft')}</div>
  ${tabs([['legs','航班与城际交通'],['metro','地铁与电车线路图']],transport,'transport')}
  ${transport==='metro'?`<div class="transit-gallery">${METRO.map(t=>btn('metro:'+t.id,`<img src="assets/metro/${t.image}" alt="${t.name}线路图"><div><h3>${t.name}</h3><p>${t.title} · ${t.operator}</p></div>`,'transit-card')).join('')}</div>`:
- `<div class="transport-grid">${trip.legs.map(l=>`<article class="transport-card"><button data-act="leg:${l.id}">${pic(l.pic,l.code)}<div><small>${dt(l.start)} · ${html(l.time)}</small><h3>${html(l.title)}</h3><span>${ico(l.mode,17)} ${html(l.code)}</span>${l.conflict?'<span class="warning">待确认</span>':''}</div></button>${btn('changeleg:'+l.id,ico('pencil',17),'round','编辑交通')}</article>`).join('')}</div><p class="hint">时间均为当地时间，图片仅作示意。具体机型、车次与运营商以实际订单为准。</p>`}</section>`
+ `<div class="transport-grid">${trip.legs.map(l=>`<article class="transport-card"><button data-act="leg:${l.id}">${pic(l.pic,l.code)}<div><small>${html(busTimes(l)?.label||dt(l.start)+' · '+l.time)}</small><h3>${html(l.title)}</h3><span>${ico(l.mode,17)} ${html(l.code)}</span>${l.conflict?'<span class="warning">待确认</span>':''}</div></button>${btn('changeleg:'+l.id,ico('pencil',17),'round','编辑交通')}</article>`).join('')}</div><p class="hint">时间均为当地时间，图片仅作示意。具体机型、车次与运营商以实际订单为准。</p>`}</section>`
 }
 function legDialog(id){
- let l=leg(id)
+ let l=leg(id),coach=busTimes(l)
  dialog(modeName(l.mode)+'详情',`<div class="ride-img">${pic(l.pic,l.code)}<span>${ico(l.mode,19)}${html(l.code)}</span></div>
- <div class="item-info"><small>${dt(l.start)} ${week(l.start)} · ${html(l.time)} ${l.end&&l.end!==l.start?` · 预计 ${dt(l.end)} 到达`:''}</small><h2>${html(l.title)}</h2>
- <div class="stations">${[l.a,l.b].map(x=>ext(gmap(hub(x)),ico('map-pin',17)+HUB[x][0],'plain-link')).join('')}</div>
+ <div class="item-info"><small>${coach?html(coach.label):dt(l.start)+' '+week(l.start)+' · '+html(l.time)} ${!coach&&l.end&&l.end!==l.start?` · 预计 ${dt(l.end)} 到达`:''}</small><h2>${html(l.title)}</h2>
+ ${coach?`<div class="coach-arrival">
+ <strong>${html(coach.duration)} · 当地时间</strong>
+ ${[l.a,l.b].map((x,i)=>ext(gmap(hub(x)),`<span><b>${i?coach.end:coach.start}</b><small>${dt(i?l.end:l.start)}</small></span><span><b>${HUB[x][0]}</b><small>${i?'Via Giulio Natta 226, Milano':'Largo Guido Mazzoni, Roma'}</small></span>${ico('navigation',18)}`)).join('')}
+ </div>`:`<div class="stations">${[l.a,l.b].map(x=>ext(gmap(hub(x)),ico('map-pin',17)+HUB[x][0],'plain-link')).join('')}</div>`}
  <p>${html(l.note)}</p>${l.conflict?conflict():''}
  <div class="buttons">${btn('segment:'+l.id,ico('route',17)+'地图路线','primary')}${l.mode!=='plane'?ext(dirs(hub(l.a),hub(l.b),'transit'),'查询公共交通','soft'):''}${l.url?ext(l.url,l.id==='linams'?'查机场列车':l.id==='bus'?'查夜巴':l.id==='fly3'?'管理预订':'查询班次','soft'):''}${btn('changeleg:'+l.id,ico('pencil',15)+'编辑','soft')}</div>
  <p class="hint">交通照片仅供参考，实际机型、车辆和承运商以订单为准。</p>${creditLine(l.pic)}</div>`,'item-dialog')
